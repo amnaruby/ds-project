@@ -111,10 +111,13 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>C:\Users\MC\Downloads\raylib-6.2_win64_msvc16\raylib-6.2_win64_msvc16\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>C:\Users\MC\Downloads\raylib-6.2_win64_msvc16\raylib-6.2_win64_msvc16\lib</AdditionalLibraryDirectories>
+      <AdditionalDependencies>raylib.lib;winmm.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -139,7 +142,31 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp" />
+    <ClCompile Include="benchmark\benchmark.cpp" />
+    <ClCompile Include="main.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="model\AVL.cpp" />
+    <ClCompile Include="model\BinaryTree.cpp" />
+    <ClCompile Include="model\BST.cpp" />
+    <ClCompile Include="model\MaxHeap.cpp" />
+    <ClCompile Include="model\Validator.cpp" />
+    <ClCompile Include="tests\testAVL.cpp" />
+    <ClCompile Include="tests\testBinaryTree.cpp" />
+    <ClCompile Include="tests\testBST.cpp" />
+    <ClCompile Include="tests\testMain.cpp" />
+    <ClCompile Include="tests\testMaxHeap.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="model\AVL.h" />
+    <ClInclude Include="model\BinaryTree.h" />
+    <ClInclude Include="model\BST.h" />
+    <ClInclude Include="model\DynArray.h" />
+    <ClInclude Include="model\Event.h" />
+    <ClInclude Include="model\EventLog.h" />
+    <ClInclude Include="model\MaxHeap.h" />
+    <ClInclude Include="model\TreeNode.h" />
+    <ClInclude Include="model\Validator.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
