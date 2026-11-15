@@ -44,5 +44,7 @@ int main(void)
     CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
 
-    return 0;
+	cout << "I dont know maybe you aren't cool enough " << endl;
+	cout << "I am wasay the great cool person this would be pushed because of my awesomeness";
+	cout << " just checking some confusions" << endl;
 }
