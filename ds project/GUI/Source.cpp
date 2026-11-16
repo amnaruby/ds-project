@@ -1,8 +1,9 @@
-#include <raylib.h>
 #include <iostream>
 using namespace std;
 int main()
 {
-	cout << "I am doing something " << endl;
+
+
+	cout << "doing something" << endl;
 	return 0;
 }
