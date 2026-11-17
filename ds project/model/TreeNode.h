@@ -1,10 +1,9 @@
 #ifndef TREENODE_H
 #define TREENODE_H
 
-#include <cstddef> //this library is for NULL
-#include<iostream>
+#include <cstddef>
+#include <iostream>
 
-// Shared node for the general Binary Tree
 struct TreeNode
 {
     int id;
@@ -25,7 +24,6 @@ struct TreeNode
     }
 };
 
-// BST nodes inherit the common tree information and also store their key.
 struct BSTNode : public TreeNode
 {
     int key;
@@ -33,6 +31,18 @@ struct BSTNode : public TreeNode
     BSTNode(int nodeKey, int nodeId) : TreeNode(nodeKey, nodeId)
     {
         key = nodeKey;
+    }
+};
+
+struct AVLNode : public BSTNode
+{
+    int height;
+    int size;
+
+    AVLNode(int nodeKey, int nodeId) : BSTNode(nodeKey, nodeId)
+    {
+        height = 1;
+        size = 1;
     }
 };
 
