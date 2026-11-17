@@ -1,0 +1,9 @@
+{
+  "levels": [
+    { "id": "4.1", "title": "Activate the Vault", "kind": "todo", "brief": "Needs Person A's MaxHeap." },
+    { "id": "4.2", "title": "Repair the Security Locks", "kind": "todo", "brief": "Needs Person A's MaxHeap." },
+    { "id": "4.3", "title": "Extract the Greatest Treasure", "kind": "todo", "brief": "Needs Person A's MaxHeap." },
+    { "id": "4.4", "title": "Race Against the Guards", "kind": "todo", "brief": "Needs Person A's MaxHeap." },
+    { "id": "4.5", "title": "Final Vault Boss", "kind": "todo", "brief": "Needs Person A's MaxHeap." }
+  ]
+}

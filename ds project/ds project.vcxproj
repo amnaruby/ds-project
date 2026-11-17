@@ -143,9 +143,30 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="benchmark\benchmark.cpp" />
-    <ClCompile Include="GUI\Source.cpp" />
+    <ClCompile Include="GUI\Act1Levels.cpp" />
+    <ClCompile Include="GUI\Act2Levels.cpp" />
+    <ClCompile Include="GUI\Act3Levels.cpp" />
+    <ClCompile Include="GUI\Act4Levels.cpp" />
+    <ClCompile Include="GUI\AnimationController.cpp" />
+    <ClCompile Include="GUI\CampaignMap.cpp" />
+    <ClCompile Include="GUI\Endless.cpp" />
+    <ClCompile Include="GUI\EventLogPanel.cpp" />
+    <ClCompile Include="GUI\HeapView.cpp" />
+    <ClCompile Include="GUI\HUD.cpp" />
+    <ClCompile Include="GUI\JsonLoader.cpp" />
+    <ClCompile Include="GUI\LayoutEngine.cpp" />
+    <ClCompile Include="GUI\Leaderboard.cpp" />
+    <ClCompile Include="GUI\LevelManager.cpp" />
+    <ClCompile Include="GUI\LevelScreen.cpp" />
+    <ClCompile Include="GUI\MainMenu.cpp" />
+    <ClCompile Include="GUI\Renderer.cpp" />
+    <ClCompile Include="GUI\ResultScreen.cpp" />
+    <ClCompile Include="GUI\Sandbox.cpp" />
+    <ClCompile Include="GUI\ScoreSystem.cpp" />
+    <ClCompile Include="GUI\ScreenManager.cpp" />
+    <ClCompile Include="GUI\UIWidgets.cpp" />
     <ClCompile Include="main.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="model\AVL.cpp" />
     <ClCompile Include="model\BinaryTree.cpp" />
@@ -155,10 +176,34 @@
     <ClCompile Include="tests\testAVL.cpp" />
     <ClCompile Include="tests\testBinaryTree.cpp" />
     <ClCompile Include="tests\testBST.cpp" />
-    <ClCompile Include="tests\testMain.cpp" />
+    <ClCompile Include="tests\testEventLog.cpp" />
     <ClCompile Include="tests\testMaxHeap.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="GUI\Act1Levels.h" />
+    <ClInclude Include="GUI\Act2Levels.h" />
+    <ClInclude Include="GUI\Act3Levels.h" />
+    <ClInclude Include="GUI\Act4Levels.h" />
+    <ClInclude Include="GUI\AnimationController.h" />
+    <ClInclude Include="GUI\CampaignMap.h" />
+    <ClInclude Include="GUI\Endless.h" />
+    <ClInclude Include="GUI\EventLogPanel.h" />
+    <ClInclude Include="GUI\HeapView.h" />
+    <ClInclude Include="GUI\HUD.h" />
+    <ClInclude Include="GUI\JsonLoader.h" />
+    <ClInclude Include="GUI\LayoutEngine.h" />
+    <ClInclude Include="GUI\Leaderboard.h" />
+    <ClInclude Include="GUI\LevelManager.h" />
+    <ClInclude Include="GUI\LevelScreen.h" />
+    <ClInclude Include="GUI\MainMenu.h" />
+    <ClInclude Include="GUI\Renderer.h" />
+    <ClInclude Include="GUI\ResultScreen.h" />
+    <ClInclude Include="GUI\Sandbox.h" />
+    <ClInclude Include="GUI\ScoreSystem.h" />
+    <ClInclude Include="GUI\ScreenManager.h" />
+    <ClInclude Include="GUI\Theme.h" />
+    <ClInclude Include="GUI\UIWidgets.h" />
+    <ClInclude Include="GUI\UndoManager.h" />
     <ClInclude Include="model\AVL.h" />
     <ClInclude Include="model\BinaryTree.h" />
     <ClInclude Include="model\BST.h" />
@@ -168,6 +213,7 @@
     <ClInclude Include="model\MaxHeap.h" />
     <ClInclude Include="model\TreeNode.h" />
     <ClInclude Include="model\Validator.h" />
+    <ClInclude Include="tests\TestStats.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

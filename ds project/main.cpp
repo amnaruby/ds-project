@@ -1,50 +1,50 @@
+// Vault Heist - the ONE main() of the whole project (Person A + Person B).
+//   VaultHeist.exe            -> starts the game (GUI)
+//   VaultHeist.exe --test     -> runs Person A's unit tests in the console
+// Keep every other file free of main(): tests/testMain.cpp, GUI/Source.cpp and any benchmark main
+// must NOT be part of the build (or be renamed to a function, see README).
+#include <cstring>
 #include "raylib.h"
-#include<iostream>
-int main(void)
+#include "gui/ScreenManager.h"
+#include "gui/Theme.h"
+#include "tests/TestStats.h"
+
+// Test runners written by Person A (declared here so TestStats.h need not change).
+// When A adds runAVLTests / runMaxHeapTests / runBenchmarks, add one line for each here.
+void runBinaryTreeTests(TestStats& t);   // tests/testBinaryTree.cpp
+void runBSTTests(TestStats& t);          // tests/testBST.cpp
+
+static int runTests()
 {
-    // Initialization
-    //--------------------------------------------------------------------------------------
-    const int screenWidth = 800;
-    const int screenHeight = 450;
+    TestStats t;
+    runDynArrayTests(t);
+    runEventLogTests(t);
+    runBinaryTreeTests(t);
+    runBSTTests(t);
+    t.report();
+    return t.failed == 0 ? 0 : 1;
+}
 
-    InitWindow(screenWidth, screenHeight, "raylib [core] example - input keys");
+int main(int argc, char** argv)
+{
+    if (argc > 1 && std::strcmp(argv[1], "--test") == 0)
+        return runTests();
 
-    Vector2 ballPosition = { (float)screenWidth / 2, (float)screenHeight / 2 };
+    InitWindow(Theme::SCREEN_W, Theme::SCREEN_H, "Vault Heist: The Living Vault");
+    SetExitKey(KEY_NULL);          // Esc means "back", it must not close the window
+    SetTargetFPS(60);
 
-    SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
-    //--------------------------------------------------------------------------------------
+    ScreenManager screens;
+    screens.init();
 
-    // Main game loop
-    while (!WindowShouldClose())    // Detect window close button or ESC key
+    while (!WindowShouldClose() && !screens.wantsQuit())
     {
-        // Update
-        //----------------------------------------------------------------------------------
-        if (IsKeyDown(KEY_RIGHT)) ballPosition.x += 2.0f;
-        if (IsKeyDown(KEY_LEFT)) ballPosition.x -= 2.0f;
-        if (IsKeyDown(KEY_UP)) ballPosition.y -= 2.0f;
-        if (IsKeyDown(KEY_DOWN)) ballPosition.y += 2.0f;
-        //----------------------------------------------------------------------------------
-
-        // Draw
-        //----------------------------------------------------------------------------------
         BeginDrawing();
-
-        ClearBackground(RAYWHITE);
-
-        DrawText("move the ball with arrow keys", 10, 10, 20, DARKGRAY);
-
-        DrawCircleV(ballPosition, 50, MAROON);
-
+        ClearBackground(Theme::Bg());
+        screens.frame(GetFrameTime());
         EndDrawing();
-        //----------------------------------------------------------------------------------
     }
 
-    // De-Initialization
-    //--------------------------------------------------------------------------------------
-    CloseWindow();        // Close window and OpenGL context
-    //--------------------------------------------------------------------------------------
-
-	cout << "I dont know maybe you aren't cool enough " << endl;
-	cout << "I am wasay the great cool person this would be pushed because of my awesomeness";
-	cout << " just checking some confusions" << endl;
+    CloseWindow();
+    return 0;
 }

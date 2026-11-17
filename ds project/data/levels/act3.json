@@ -1,0 +1,9 @@
+{
+  "levels": [
+    { "id": "3.1", "title": "Read the Badges", "kind": "todo", "brief": "Needs Person A's AVL tree." },
+    { "id": "3.2", "title": "Single Rotations", "kind": "todo", "brief": "Needs Person A's AVL tree." },
+    { "id": "3.3", "title": "Double Rotations", "kind": "todo", "brief": "Needs Person A's AVL tree." },
+    { "id": "3.4", "title": "Auto Mode", "kind": "todo", "brief": "Needs Person A's AVL tree." },
+    { "id": "3.5", "title": "Boss: Order-statistic Heist", "kind": "todo", "brief": "Needs Person A's AVL tree." }
+  ]
+}

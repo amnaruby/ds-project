@@ -1,0 +1,39 @@
+{
+  "levels": [
+    {
+      "id": "2.1",
+      "title": "Search Heist",
+      "kind": "search",
+      "brief": "Smaller keys go left, larger keys go right. Walk from the entrance to the target room. Every comparison raises the alarm.",
+      "keys": [50, 30, 70, 20, 40, 60, 80, 35, 45, 65],
+      "target": 45
+    },
+    {
+      "id": "2.2",
+      "title": "Stash Loot",
+      "kind": "insert",
+      "brief": "Find the leaf position where the new treasure belongs. Click the rooms you compare with; the new room appears by itself.",
+      "keys": [50, 30, 70, 20, 40, 60, 80],
+      "key": 65
+    },
+    {
+      "id": "2.3",
+      "title": "Steal and Collapse",
+      "kind": "delete",
+      "brief": "Walk to the room, decide which delete case applies (leaf, one child, two children), then watch the vault collapse.",
+      "keys": [50, 30, 70, 20, 40, 60, 80, 35, 45, 65],
+      "target": 30
+    },
+    { "id": "2.4", "title": "Range Raid", "kind": "todo", "brief": "Not built yet." },
+    {
+      "id": "2.5",
+      "title": "Boss: The Lazy Architect",
+      "kind": "search",
+      "brief": "Deliveries arrived in sorted order, so the vault became a corridor. Reach the target before the alarm fills up!",
+      "keys": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "target": 12,
+      "capacity": 16,
+      "outro": "A tree built from sorted input degenerates into a chain of height n. Searching it costs O(n) steps. Balancing (AVL trees) keeps the height near log n - that is the next wing."
+    }
+  ]
+}
