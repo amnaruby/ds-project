@@ -6,7 +6,7 @@ void EventLogPanel::draw(Rectangle r, const EventLog& log, int played) const
 {
     UI::Panel(r, "Event log");
 
-    const int lineH = 18;
+    const int lineH = UI::LineHeight(14);
     int visible = (int)((r.height - 34) / lineH);
     if (visible < 1) visible = 1;
 

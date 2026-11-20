@@ -9,7 +9,8 @@ namespace
     {
         Font font;
         bool loaded;
-        FontHolder() : loaded(false) { font = Font{}; }
+        float userScale;
+        FontHolder() : loaded(false), userScale(1.25f) { font = Font{}; }
     };
 
     FontHolder& holder()
@@ -18,18 +19,27 @@ namespace
         return h;
     }
 
-    void drawStr(const char* text, int x, int y, int size, Color c)
+    // Everything below works in PIXEL sizes. px() turns a "design size" into pixels using the text scale.
+    int px(int size)
     {
         FontHolder& h = holder();
-        if (h.loaded) DrawTextEx(h.font, text, Vector2{ (float)x, (float)y }, (float)size, 0.0f, c);
-        else DrawText(text, x, y, size, c);
+        float scale = h.loaded ? h.userScale : 1.0f;
+        int v = (int)(size * scale + 0.5f);
+        return v < 8 ? 8 : v;
     }
 
-    int measureStr(const char* text, int size)
+    void drawStr(const char* text, int x, int y, int pixelSize, Color c)
     {
         FontHolder& h = holder();
-        if (h.loaded) return (int)(MeasureTextEx(h.font, text, (float)size, 0.0f).x + 0.5f);
-        return MeasureText(text, size);
+        if (h.loaded) DrawTextEx(h.font, text, Vector2{ (float)x, (float)y }, (float)pixelSize, 0.0f, c);
+        else DrawText(text, x, y, pixelSize, c);
+    }
+
+    int measureStr(const char* text, int pixelSize)
+    {
+        FontHolder& h = holder();
+        if (h.loaded) return (int)(MeasureTextEx(h.font, text, (float)pixelSize, 0.0f).x + 0.5f);
+        return MeasureText(text, pixelSize);
     }
 }
 
@@ -70,20 +80,39 @@ std::string UI::Num(int n)
     return std::to_string(n);
 }
 
+void UI::SetTextScale(float scale)
+{
+    if (scale < 1.0f) scale = 1.0f;
+    if (scale > 1.8f) scale = 1.8f;
+    holder().userScale = scale;
+}
+
+float UI::GetTextScale()
+{
+    return holder().userScale;
+}
+
+int UI::LineHeight(int size)
+{
+    return px(size) + 5;
+}
+
 int UI::TextWidth(const std::string& t, int size)
 {
-    return measureStr(t.c_str(), size);
+    return measureStr(t.c_str(), px(size));
 }
 
 void UI::Text(const std::string& t, float x, float y, int size, Color c)
 {
-    drawStr(t.c_str(), (int)x, (int)y, size, c);
+    drawStr(t.c_str(), (int)x, (int)y, px(size), c);
 }
 
 void UI::TextCentered(const std::string& t, Rectangle r, int size, Color c)
 {
-    int w = measureStr(t.c_str(), size);
-    drawStr(t.c_str(), (int)(r.x + (r.width - w) / 2), (int)(r.y + (r.height - size) / 2), size, c);
+    int p = px(size);
+    while (p > 8 && measureStr(t.c_str(), p) > r.width - 4) p--;     // shrink to fit: text never leaves its box
+    int w = measureStr(t.c_str(), p);
+    drawStr(t.c_str(), (int)(r.x + (r.width - w) / 2), (int)(r.y + (r.height - p) / 2), p, c);
 }
 
 bool UI::Button(Rectangle r, const char* label, bool enabled, bool selected, int fontSize)
@@ -108,6 +137,7 @@ void UI::Panel(Rectangle r, const char* title)
 
 float UI::WrappedText(const std::string& text, Rectangle r, int size, Color c)
 {
+    int p = px(size);
     float y = r.y;
     std::string line;
     std::string word;
@@ -121,10 +151,10 @@ float UI::WrappedText(const std::string& text, Rectangle r, int size, Color c)
             if (!word.empty())
             {
                 std::string test = line.empty() ? word : line + " " + word;
-                if (measureStr(test.c_str(), size) > r.width && !line.empty())
+                if (measureStr(test.c_str(), p) > r.width && !line.empty())
                 {
-                    drawStr(line.c_str(), (int)r.x, (int)y, size, c);
-                    y += size + 4;
+                    drawStr(line.c_str(), (int)r.x, (int)y, p, c);
+                    y += p + 4;
                     line = word;
                 }
                 else
@@ -133,8 +163,8 @@ float UI::WrappedText(const std::string& text, Rectangle r, int size, Color c)
             }
             if (forced)
             {
-                drawStr(line.c_str(), (int)r.x, (int)y, size, c);
-                y += size + 4;
+                drawStr(line.c_str(), (int)r.x, (int)y, p, c);
+                y += p + 4;
                 line.clear();
             }
         }
@@ -144,15 +174,15 @@ float UI::WrappedText(const std::string& text, Rectangle r, int size, Color c)
     }
     if (!line.empty())
     {
-        drawStr(line.c_str(), (int)r.x, (int)y, size, c);
-        y += size + 4;
+        drawStr(line.c_str(), (int)r.x, (int)y, p, c);
+        y += p + 4;
     }
     return y;
 }
 
 void UI::Tooltip(Vector2 mouse, const std::string& text)
 {
-    const int size = 16;
+    const int size = px(16);
     int widest = 0;
     int lines = 1;
     std::string cur;
@@ -230,10 +260,11 @@ void NumberInput::frame(Rectangle r, const char* label)
             entered = true;
     }
 
-    drawStr(label, (int)r.x - measureStr(label, 16) - 8, (int)(r.y + (r.height - 16) / 2), 16, Theme::TextDim());
+    int lp = px(16), vp = px(18);
+    drawStr(label, (int)r.x - measureStr(label, lp) - 8, (int)(r.y + (r.height - lp) / 2), lp, Theme::TextDim());
     DrawRectangleRec(r, Color{ 12, 10, 22, 255 });
     DrawRectangleLinesEx(r, focused ? 2.0f : 1.0f, focused ? Theme::Gold() : Theme::PanelEdge());
     std::string shown = text;
     if (focused && ((int)(GetTime() * 2.0) % 2 == 0)) shown += "|";
-    drawStr(shown.c_str(), (int)r.x + 8, (int)(r.y + (r.height - 18) / 2), 18, Theme::Text());
+    drawStr(shown.c_str(), (int)r.x + 8, (int)(r.y + (r.height - vp) / 2), vp, Theme::Text());
 }

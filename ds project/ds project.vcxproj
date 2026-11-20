@@ -165,8 +165,9 @@
     <ClCompile Include="GUI\ScoreSystem.cpp" />
     <ClCompile Include="GUI\ScreenManager.cpp" />
     <ClCompile Include="GUI\UIWidgets.cpp" />
+    <ClCompile Include="GUI\UndoManager.cpp" />
     <ClCompile Include="main.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="model\AVL.cpp" />
     <ClCompile Include="model\BinaryTree.cpp" />
@@ -177,7 +178,6 @@
     <ClCompile Include="tests\testBinaryTree.cpp" />
     <ClCompile Include="tests\testBST.cpp" />
     <ClCompile Include="tests\testEventLog.cpp" />
-    <ClCompile Include="tests\testMain.cpp" />
     <ClCompile Include="tests\testMaxHeap.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -201,6 +201,7 @@
     <ClInclude Include="GUI\ResultScreen.h" />
     <ClInclude Include="GUI\Sandbox.h" />
     <ClInclude Include="GUI\ScoreSystem.h" />
+    <ClInclude Include="GUI\ScreenIds.h" />
     <ClInclude Include="GUI\ScreenManager.h" />
     <ClInclude Include="GUI\Theme.h" />
     <ClInclude Include="GUI\UIWidgets.h" />

@@ -73,8 +73,9 @@ struct Settings
 {
     float animSpeed;   // 0.5 .. 4
     bool showTags;     // text tags next to colours (accessibility rule)
+    float textScale;   // 1.0 .. 1.8  (makes every text bigger)
 
-    Settings() : animSpeed(1.0f), showTags(true) {}
+    Settings() : animSpeed(1.0f), showTags(true), textScale(1.25f) {}
 };
 
 #endif

@@ -1,6 +1,6 @@
 #ifndef SCREENMANAGER_H
 #define SCREENMANAGER_H
-
+#include "Endless.h"
 #include "ScreenIds.h"
 #include "Theme.h"
 #include "LevelManager.h"
@@ -18,6 +18,7 @@ private:
     int current;
     bool quitRequested;
 
+    Endless endless;
     Settings settings;
     LevelManager levels;
     Leaderboard board;

@@ -4,31 +4,29 @@
 #include <string>
 #include "../model/BinaryTree.h"
 #include "../model/BST.h"
+#include "../model/AVL.h"
+#include "../model/MaxHeap.h"
+#include "../model/DynArray.h"
 #include "LevelManager.h"
 #include "ScoreSystem.h"
 #include "LayoutEngine.h"
 #include "Renderer.h"
 #include "AnimationController.h"
 #include "EventLogPanel.h"
+#include "HeapView.h"
 #include "UIWidgets.h"
 #include "ResultScreen.h"
 #include "Theme.h"
 
-// Plays one campaign level. The level kind (from the JSON file) decides the rules:
-//   traversal  - click the rooms in the order a patrol would walk them (4 rounds)
-//   height     - enter the height of every room, then the diameter
-//   lca        - click the room where two escape routes meet, then give the path length
-//   search     - walk the BST search path
-//   insert     - walk the path, the new room then grows in at the right leaf
-//   delete     - walk to the room, choose the delete case, watch the real delete events
-// The trees are the REAL BinaryTree / BST classes from model/.
+// Plays one campaign level across Act 1 (BinaryTree), Act 2 (BST),
+// Act 3 (AVL), and Act 4 (MaxHeap & Heap Sort) loaded from data/levels/actN.json.
 class LevelScreen
 {
 private:
-    static constexpr int ST_MAIN = 0;      // main task
-    static constexpr int ST_INPUT2 = 1;    // second task (diameter / path length)
-    static constexpr int ST_CASE = 2;      // delete: choose the case
-    static constexpr int ST_ANIM = 3;      // watching the model's events
+    static constexpr int ST_MAIN = 0;      // primary interactive phase
+    static constexpr int ST_INPUT2 = 1;    // secondary numeric answer (diameter / path / rank)
+    static constexpr int ST_CASE = 2;      // choose delete case or rotation type
+    static constexpr int ST_ANIM = 3;      // playing model EventLog animation
     static constexpr int ST_DONE = 4;
 
     LevelDef def;
@@ -38,27 +36,41 @@ private:
 
     BinaryTree bt;
     BST bst;
-    bool useBst;
+    AVL avl;
+    MaxHeap heap;
+    HeapView heapView;
+
+    int treeMode;                          // 0 = BinaryTree, 1 = BST, 2 = AVL
+    bool useHeap;
 
     ScoreSystem score;
     LayoutEngine layout;
     Renderer rend;
     AnimationController anim;
     EventLogPanel logPanel;
-    EventLog playLog;                 // events caused by the player's own clicks
+    EventLog playLog;
     DynArray<int> states;
-    DynArray<int> marks;              // marks set by the level rules (per node id)
-    DynArray<int> notes;              // heights shown above nodes (-1 = none)
+    DynArray<int> marks;
+    DynArray<int> notes;
     NumberInput input;
 
     int stage;
     int round;
     int pos;
-    DynArray<int> expected;           // traversal: ids still to click
-    int currentId;                    // BST path: the room the player must click next
-    int selectedId;                   // height level: selected room
-    int idA, idB, lcaId;              // lca level
-    int labelled;                     // height level: rooms already answered
+    DynArray<int> expected;
+    int currentId;
+    int selectedId;
+    int idA, idB, lcaId;
+    int labelled;
+    int targetCount;
+    int expectedRotType;                   // 0=None, 1=LL, 2=RR, 3=LR, 4=RL
+    bool pendingWinAfterAnim;
+
+    // Interactive heap working state for Act 4 manual swaps
+    DynArray<int> workHeap;
+    int workActive;
+    int swapPickA;
+
     int hintId;
     float hintTimer;
     int flashId;
@@ -73,16 +85,24 @@ private:
     TreeNode* rootNode() const;
     void say(const std::string& text, Color c);
     void setMark(int id, int value);
-    void buildLevel();
     void loadRound();
     void refreshLayout();
     void wrong(const std::string& why, int points = 0);
     void finish(bool success);
     void onNodeClick(int id);
+    void onHeapClick(int idx);
     void onSubmit();
     void doInsert();
     void doDelete();
+    void doAvlInsertWithAnim(bool winAfter);
+    int  predictRotationForInsert(int key) const;
     int  deleteCaseOfTarget();
+    int  heapIndexAt(Vector2 mouse, Rectangle treeArea) const;
+    bool isWorkMaxHeap() const;
+    void syncWorkHeapView();
+    void runModelHeapBuild();
+    void runModelHeapExtract();
+    void runModelHeapSort();
     std::string objective() const;
     std::string bannerText() const;
     std::string tooltipFor(int id) const;

@@ -117,7 +117,7 @@
     <ClCompile Include="GUI\UIWidgets.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="tests\testMain.cpp">
+    <ClCompile Include="GUI\UndoManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -222,6 +222,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="GUI\UndoManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUI\ScreenIds.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -30,6 +30,11 @@ struct UI
 
     // Loads a normal TTF font (Segoe UI / Calibri / Arial). Call once after InitWindow.
     static void LoadFonts();
+
+    // Text size: every size used by the GUI is multiplied by this (1.0 .. 1.8) when the smooth font is loaded.
+    static void  SetTextScale(float scale);
+    static float GetTextScale();
+    static int   LineHeight(int size);      // height of one text line, including spacing
 };
 
 // A text box that accepts whole numbers (digits and a leading minus sign).
