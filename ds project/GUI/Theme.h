@@ -75,7 +75,7 @@ struct Settings
     bool showTags;                                                      
     float textScale;                                           
 
-    Settings() : animSpeed(1.0f), showTags(true), textScale(1.25f) {}
+    Settings() : animSpeed(1.0f), showTags(true), textScale(1.4f) {}
 };
 
 #endif

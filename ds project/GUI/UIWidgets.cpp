@@ -1,6 +1,8 @@
 #include "UIWidgets.h"
 #include "Theme.h"
+#include "LevelManager.h"
 #include <cstdlib>
+#include <string>
 
                                                                               
 namespace
@@ -10,7 +12,7 @@ namespace
         Font font;
         bool loaded;
         float userScale;
-        FontHolder() : loaded(false), userScale(1.25f) { font = Font{}; }
+        FontHolder() : loaded(false), userScale(1.4f) { font = Font{}; }
     };
 
     FontHolder& holder()
@@ -47,6 +49,20 @@ void UI::LoadFonts()
 {
     FontHolder& h = holder();
     if (h.loaded) return;
+
+    std::string bundledFontPath = LevelManager::FindData("data/fonts/JollyLodger-Regular.ttf");
+    if (!bundledFontPath.empty() && FileExists(bundledFontPath.c_str()))
+    {
+        Font f = LoadFontEx(bundledFontPath.c_str(), 64, NULL, 0);
+        if (f.texture.id > 0)
+        {
+            SetTextureFilter(f.texture, TEXTURE_FILTER_BILINEAR);
+            h.font = f;
+            h.loaded = true;
+            return;
+        }
+    }
+
     const char* candidates[7] = {
         "C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/calibri.ttf", "C:/Windows/Fonts/arial.ttf",
         "C:/Windows/Fonts/tahoma.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
