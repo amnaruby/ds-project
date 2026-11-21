@@ -9,7 +9,7 @@ int MainMenu::frame()
 {
     float cx = Theme::SCREEN_W / 2.0f;
 
-    // slow floating "vault" decoration behind the title
+    
     double t = GetTime();
     for (int i = 0; i < 7; i++)
     {

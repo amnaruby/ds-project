@@ -5,9 +5,6 @@
 #include "DynArray.h"
 #include "Event.h"
 
-// Ordered list of the events produced by ONE operation (or one whole level).
-// Shared + frozen file. Model functions take an `EventLog*`; passing NULL disables
-// event recording (used by the benchmarks).
 class EventLog
 {
 private:
@@ -38,7 +35,6 @@ public:
         return n;
     }
 
-    // Alarm cost of everything in this log (VISIT + COMPARE events).
     int alarmSteps() const
     {
         int n = 0;
@@ -48,7 +44,7 @@ public:
         return n;
     }
 
-    // Undo log: the inverse of every event, in reverse order.
+  
     EventLog reversed() const
     {
         EventLog result;
@@ -57,7 +53,6 @@ public:
         return result;
     }
 
-    // Human-readable line for the GUI's event log panel.
     std::string describe(int i) const
     {
         const Event& e = events[i];

@@ -24,7 +24,15 @@
       "keys": [50, 30, 70, 20, 40, 60, 80, 35, 45, 65],
       "target": 30
     },
-    { "id": "2.4", "title": "Range Raid", "kind": "todo", "brief": "Not built yet." },
+    {
+      "id": "2.4",
+      "title": "Range Raid",
+      "kind": "range",
+      "brief": "Find all treasures whose keys fall within the inclusive range. Identify the matching nodes and prune unnecessary subtrees. Skipped subtrees are greyed out.",
+      "keys": [ 50, 30, 70, 20, 40, 60, 80, 35, 45, 65 ],
+      "lo": 35,
+      "hi": 65
+    },
     {
       "id": "2.5",
       "title": "Boss: The Lazy Architect",

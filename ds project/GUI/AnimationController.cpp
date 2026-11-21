@@ -160,7 +160,7 @@ void AnimationController::computeStates(TreeNode* root, DynArray<int>& st) const
             break;
         case Event::HIGHLIGHT_SUBTREE:
             if (e.b == Event::MODE_SKIPPED)
-                markSubtree(findNode(root, e.a), st, ST_SKIPPED);   // whole subtree is greyed out
+                markSubtree(findNode(root, e.a), st, ST_SKIPPED);  
             else if (e.b == Event::MODE_RESULT)
                 setState(st, e.a, ST_RESULT);
             else
@@ -171,7 +171,6 @@ void AnimationController::computeStates(TreeNode* root, DynArray<int>& st) const
         }
     }
 
-    // The node touched by the event that just played pulses as "current".
     const Event* cur = current();
     if (cur && (cur->type == Event::VISIT || (cur->type == Event::COMPARE && cur->c != 0)))
         setState(st, cur->a, ST_CURRENT);
@@ -200,8 +199,8 @@ int AnimationController::displayValue(int id, int actual) const
         const Event& e = log.get(i);
         if (e.type == Event::SWAP_VALUE)
         {
-            if (e.a == id) return e.oldVal;     // valueA before the swap
-            if (e.b == id) return e.newVal;     // valueB before the swap
+            if (e.a == id) return e.oldVal;    
+            if (e.b == id) return e.newVal;     
         }
     }
     return actual;
