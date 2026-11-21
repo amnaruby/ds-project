@@ -40,7 +40,7 @@ void Leaderboard::add(const std::string& name, int score)
     names.push_back(name);
     scores.push_back(score);
 
-    // insertion sort, highest score first
+                                          
     for (int i = scores.size() - 1; i > 0 && scores[i] > scores[i - 1]; i--)
     {
         int s = scores[i]; scores[i] = scores[i - 1]; scores[i - 1] = s;

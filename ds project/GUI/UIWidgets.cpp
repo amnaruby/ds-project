@@ -1,8 +1,10 @@
 #include "UIWidgets.h"
 #include "Theme.h"
+#include "LevelManager.h"
 #include <cstdlib>
+#include <string>
 
-// ---- one smooth font for the whole GUI (raylib's default font is pixelated)
+                                                                              
 namespace
 {
     struct FontHolder
@@ -10,7 +12,7 @@ namespace
         Font font;
         bool loaded;
         float userScale;
-        FontHolder() : loaded(false), userScale(1.25f) { font = Font{}; }
+        FontHolder() : loaded(false), userScale(1.4f) { font = Font{}; }
     };
 
     FontHolder& holder()
@@ -19,7 +21,7 @@ namespace
         return h;
     }
 
-    // Everything below works in PIXEL sizes. px() turns a "design size" into pixels using the text scale.
+                                                                                                          
     int px(int size)
     {
         FontHolder& h = holder();
@@ -47,6 +49,20 @@ void UI::LoadFonts()
 {
     FontHolder& h = holder();
     if (h.loaded) return;
+
+    std::string bundledFontPath = LevelManager::FindData("data/fonts/JollyLodger-Regular.ttf");
+    if (!bundledFontPath.empty() && FileExists(bundledFontPath.c_str()))
+    {
+        Font f = LoadFontEx(bundledFontPath.c_str(), 64, NULL, 0);
+        if (f.texture.id > 0)
+        {
+            SetTextureFilter(f.texture, TEXTURE_FILTER_BILINEAR);
+            h.font = f;
+            h.loaded = true;
+            return;
+        }
+    }
+
     const char* candidates[7] = {
         "C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/calibri.ttf", "C:/Windows/Fonts/arial.ttf",
         "C:/Windows/Fonts/tahoma.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -54,7 +70,7 @@ void UI::LoadFonts()
     for (int i = 0; i < 7; i++)
     {
         if (!FileExists(candidates[i])) continue;
-        Font f = LoadFontEx(candidates[i], 64, NULL, 0);      // 64 px atlas, scaled down smoothly
+        Font f = LoadFontEx(candidates[i], 64, NULL, 0);                                          
         if (f.texture.id > 0)
         {
             SetTextureFilter(f.texture, TEXTURE_FILTER_BILINEAR);
@@ -110,7 +126,7 @@ void UI::Text(const std::string& t, float x, float y, int size, Color c)
 void UI::TextCentered(const std::string& t, Rectangle r, int size, Color c)
 {
     int p = px(size);
-    while (p > 8 && measureStr(t.c_str(), p) > r.width - 4) p--;     // shrink to fit: text never leaves its box
+    while (p > 8 && measureStr(t.c_str(), p) > r.width - 4) p--;                                                
     int w = measureStr(t.c_str(), p);
     drawStr(t.c_str(), (int)(r.x + (r.width - w) / 2), (int)(r.y + (r.height - p) / 2), p, c);
 }
@@ -222,7 +238,7 @@ void UI::Tooltip(Vector2 mouse, const std::string& text)
     }
 }
 
-// ---------------------------------------------------------------- NumberInput
+                                                                               
 void NumberInput::setValue(int v) { text = std::to_string(v); }
 bool NumberInput::hasValue() const { return !text.empty() && text != "-"; }
 int  NumberInput::value(int fallback) const { return hasValue() ? std::atoi(text.c_str()) : fallback; }
@@ -236,7 +252,7 @@ void NumberInput::frame(Rectangle r, const char* label)
     {
         bool was = focused;
         focused = UI::Hover(r);
-        if (focused && !was) fresh = true;     // clicking the box selects the old number
+        if (focused && !was) fresh = true;                                               
     }
     keepFocus = false;
 

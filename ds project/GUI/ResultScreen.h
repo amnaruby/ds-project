@@ -28,7 +28,7 @@ public:
     static constexpr int NEXT = 1;
     static constexpr int MAP = 2;
 
-    // Returns RETRY, NEXT, MAP or -1.
+                                      
     int frame(const LevelResult& r);
 };
 

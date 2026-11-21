@@ -17,19 +17,19 @@ void runDynArrayTests(TestStats& t)
     t.check(a[0] == 0 && a[500] == 1000 && a[999] == 1998, "values survive growth");
     t.check(a.back() == 1998, "back()");
 
-    a.push_back(a[0]);           // pushing an element of the array itself while it may grow
+    a.push_back(a[0]);                                                                      
     t.check(a[1000] == 0, "push_back of own element");
 
     a.pop_back();
     t.check(a.size() == 1000, "pop_back");
 
-    DynArray<int> b = a;         // copy constructor
+    DynArray<int> b = a;                            
     b[0] = -5;
     t.check(a[0] == 0 && b[0] == -5, "copy is independent");
 
     DynArray<int> c;
     c.push_back(1);
-    c = b;                       // assignment
+    c = b;                                    
     c[1] = 77;
     t.check(b[1] == 2 && c[1] == 77 && c.size() == 1000, "assignment is deep");
 
@@ -62,7 +62,7 @@ void runEventLogTests(TestStats& t)
     t.check(log.countOfType(Event::COMPARE) == 2, "countOfType");
     t.check(log.alarmSteps() == 3, "alarm = VISIT + COMPARE only");
 
-    // inverse
+              
     Event ins(Event::INSERT, 7, 3, 1, 0, 55);
     Event inv = ins.inverse();
     t.check(inv.type == Event::UNLINK && inv.oldVal == 55 && inv.newVal == 0, "INSERT inverse is UNLINK");
@@ -74,7 +74,7 @@ void runEventLogTests(TestStats& t)
     Event v(Event::VISIT, 9);
     t.check(v.inverse().type == Event::VISIT && v.inverse().a == 9, "VISIT inverse unchanged");
 
-    // reversed log
+                   
     EventLog u;
     u.add(Event::INSERT, 1, 0, -1, 0, 50);
     u.add(Event::UPDATE_SIZE, 1, 0, 0, 0, 1);
@@ -84,7 +84,7 @@ void runEventLogTests(TestStats& t)
     t.check(r.get(1).type == Event::UNLINK && r.get(1).oldVal == 50, "reversed last is UNLINK");
     t.check(u.size() == 2 && u.get(0).type == Event::INSERT, "original untouched");
 
-    // describe: every type must produce text
+                                             
     bool allDescribed = true;
     for (int type = 0; type < Event::TYPE_COUNT; type++)
     {

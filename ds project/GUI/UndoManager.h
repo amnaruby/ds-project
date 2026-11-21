@@ -3,11 +3,11 @@
 
 #include "../model/DynArray.h"
 
-// Undo for the Sandbox by "operation replay": every successful state-changing operation is
-// stored, and undo = throw away the last operation (or group) and rebuild the structure by
-// running the remaining operations again. It needs nothing from the model except its normal
-// public functions, so it works with Person A's classes exactly as they are.
-// (When Person A's save/load snapshots exist, they can replace this.)
+                                                                                           
+                                                                                           
+                                                                                            
+                                                                             
+                                                                      
 class UndoManager
 {
 public:
@@ -20,7 +20,7 @@ public:
 private:
     DynArray<int> kinds;
     DynArray<int> values;
-    DynArray<int> groups;     // operations with the same group number are undone together
+    DynArray<int> groups;                                                                 
     int nextGroup;
 
 public:
@@ -35,7 +35,7 @@ public:
         groups.push_back(group == 0 ? nextGroup++ : group);
     }
 
-    // Removes the last operation (or the whole last group). Returns false if there is nothing to undo.
+                                                                                                       
     bool undo()
     {
         if (kinds.empty()) return false;

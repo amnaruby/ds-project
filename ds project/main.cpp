@@ -1,18 +1,18 @@
-// Vault Heist - the ONE main() of the whole project (Person A + Person B).
-//   VaultHeist.exe            -> starts the game (GUI)
-//   VaultHeist.exe --test     -> runs Person A's unit tests in the console
-// Keep every other file free of main(): tests/testMain.cpp, GUI/Source.cpp and any benchmark main
-// must NOT be part of the build (or be renamed to a function, see README).
+                                                                           
+                                                       
+                                                                           
+                                                                                                  
+                                                                           
 #include <cstring>
 #include "raylib.h"
 #include "gui/ScreenManager.h"
 #include "gui/Theme.h"
 #include "tests/TestStats.h"
 
-// Test runners written by Person A (declared here so TestStats.h need not change).
-// When A adds runAVLTests / runMaxHeapTests / runBenchmarks, add one line for each here.
-void runBinaryTreeTests(TestStats& t);   // tests/testBinaryTree.cpp
-void runBSTTests(TestStats& t);          // tests/testBST.cpp
+                                                                                   
+                                                                                         
+void runBinaryTreeTests(TestStats& t);                              
+void runBSTTests(TestStats& t);                              
 
 static int runTests()
 {
@@ -31,7 +31,7 @@ int main(int argc, char** argv)
         return runTests();
 
     InitWindow(Theme::SCREEN_W, Theme::SCREEN_H, "Vault Heist: The Living Vault");
-    SetExitKey(KEY_NULL);          // Esc means "back", it must not close the window
+    SetExitKey(KEY_NULL);                                                           
     SetTargetFPS(60);
 
     ScreenManager screens;

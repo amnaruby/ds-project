@@ -45,7 +45,7 @@ std::string JsonValue::getString(const char* key, const std::string& fallback) c
     return v ? v->asString(fallback) : fallback;
 }
 
-// ------------------------------------------------------------------ parser
+                                                                            
 namespace
 {
     struct Parser

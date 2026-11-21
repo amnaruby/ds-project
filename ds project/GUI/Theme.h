@@ -3,21 +3,21 @@
 
 #include "raylib.h"
 
-// Colours, sizes and layout constants shared by every GUI file.
-// (No enums / no global variables: everything is a static member of Theme.)
+                                                                
+                                                                            
 struct Theme
 {
     static constexpr int SCREEN_W = 1280;
     static constexpr int SCREEN_H = 720;
-    static constexpr int TOP_H = 56;       // title bar
-    static constexpr int RIGHT_W = 372;    // right-hand panel
-    static constexpr int BOTTOM_H = 48;    // toolbar under the canvas
+    static constexpr int TOP_H = 56;                   
+    static constexpr int RIGHT_W = 372;                       
+    static constexpr int BOTTOM_H = 48;                               
 
-    static constexpr float NODE_R = 22.0f; // node radius at zoom 1
-    static constexpr float H_GAP = 50.0f;  // horizontal spacing between nodes
-    static constexpr float V_GAP = 78.0f;  // vertical spacing between levels
+    static constexpr float NODE_R = 22.0f;                         
+    static constexpr float H_GAP = 50.0f;                                     
+    static constexpr float V_GAP = 78.0f;                                    
 
-    // The drawing area where trees / heaps are shown.
+                                                      
     static Rectangle Canvas()
     {
         return Rectangle{ 0.0f, (float)TOP_H, (float)(SCREEN_W - RIGHT_W),
@@ -33,8 +33,8 @@ struct Theme
         return Rectangle{ 0.0f, (float)(SCREEN_H - BOTTOM_H), (float)(SCREEN_W - RIGHT_W), (float)BOTTOM_H };
     }
 
-    // Colour code from the assignment: green balanced, yellow warning, red violation,
-    // blue current visit, grey skipped, gold target.
+                                                                                      
+                                                     
     static Color Bg()        { return Color{ 16, 14, 28, 255 }; }
     static Color Panel()     { return Color{ 30, 27, 48, 255 }; }
     static Color PanelEdge() { return Color{ 82, 72, 120, 255 }; }
@@ -68,14 +68,14 @@ struct Theme
     }
 };
 
-// Settings that the player can change on the Settings screen.
+                                                              
 struct Settings
 {
-    float animSpeed;   // 0.5 .. 4
-    bool showTags;     // text tags next to colours (accessibility rule)
-    float textScale;   // 1.0 .. 1.8  (makes every text bigger)
+    float animSpeed;              
+    bool showTags;                                                      
+    float textScale;                                           
 
-    Settings() : animSpeed(1.0f), showTags(true), textScale(1.25f) {}
+    Settings() : animSpeed(1.0f), showTags(true), textScale(1.4f) {}
 };
 
 #endif

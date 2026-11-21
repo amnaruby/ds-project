@@ -285,7 +285,7 @@ bool BinaryTree::same(TreeNode* a, TreeNode* b) const
 bool BinaryTree::isSameTree(const BinaryTree& other) const { return same(root, other.root); }
 bool BinaryTree::isSymmetric() const
 {
-    // Compare mirrored structure and values without changing the tree.
+                                                                       
     TreeNode** leftStack = new TreeNode * [nodeCount + 1];
     TreeNode** rightStack = new TreeNode * [nodeCount + 1];
     int lt = 0, rt = 0;
@@ -343,7 +343,7 @@ bool BinaryTree::buildFromPreIn(int pre[], int in[], int count)
     for (int i = 0; i < count; i++)
         for (int j = i + 1; j < count; j++)
             if (in[i] == in[j]) return false;
-    // Confirm both arrays contain the same distinct values.
+                                                            
     for (int i = 0; i < count; i++)
         for (int j = i + 1; j < count; j++)
             if (pre[i] == pre[j]) return false;

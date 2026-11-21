@@ -48,7 +48,7 @@ int CampaignMap::frame(const LevelManager& levels)
             if (hover && open) DrawCircleLines((int)x, (int)y, 37.0f, Theme::Gold());
             UI::TextCentered(d.id, Rectangle{ x - 34, y - 34, 68, 68 }, 22, Theme::Text());
 
-            // state text under the node (colour is not the only signal)
+                                                                        
             if (!playable)
                 UI::TextCentered("coming soon", Rectangle{ x - 60, y + 40, 120, 16 }, 14, Theme::TextDim());
             else if (!open)

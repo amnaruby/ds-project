@@ -227,5 +227,11 @@
     <ClInclude Include="GUI\ScreenIds.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <None Include="data\fonts\JollyLodger-Regular.ttf">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="data\fonts\OFL.txt">
+      <Filter>Resource Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

@@ -12,7 +12,7 @@ public:
     CampaignMap() : selectedLevel(0) {}
     int selected() const { return selectedLevel; }
 
-    // Returns Scr::LEVEL when a level was chosen, Scr::MENU for back, else Scr::NONE.
+                                                                                      
     int frame(const LevelManager& levels);
 };
 

@@ -38,7 +38,7 @@ public:
 
     void insertLevelOrder(int value);
 
-    // Traversals return dynamically allocated arrays of node IDs. Caller uses delete[].
+                                                                                        
     int* preorder(int& count) const;
     int* inorder(int& count) const;
     int* postorder(int& count) const;
@@ -49,15 +49,15 @@ public:
     int* postorderIterative(int& count) const;
     int* levelOrderIterative(int& count) const;
 
-    // Build from distinct traversal values. Existing tree is replaced.
+                                                                       
     bool buildFromPreIn(int preorderValues[], int inorderValues[], int count);
     bool buildFromPostIn(int postorderValues[], int inorderValues[], int count);
 
-    int height() const;             // Height is measured in nodes; empty tree = 0.
+    int height() const;                                                            
     int height(TreeNode* node) const;
-    int diameter() const;           // Longest path measured in edges.
+    int diameter() const;                                             
     TreeNode* lca(int idA, int idB) const;
-    int* pathTo(int nodeId, int& count) const; // Root-to-node IDs.
+    int* pathTo(int nodeId, int& count) const;                     
     void mirror();
     bool isSameTree(const BinaryTree& other) const;
     bool isSymmetric() const;
