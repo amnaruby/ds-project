@@ -212,12 +212,13 @@ int Endless::frame(float dt, Leaderboard& board, bool showTags)
     anim.update(dt);
     layout.layoutTree((TreeNode*)tree.getRoot());
 
-    Rectangle canvas = Theme::Canvas();
-    DrawRectangleRec(canvas, Color{ 10, 8, 20, 255 });
-    rend.handleView(canvas, layout);
-    rend.sync(dt, canvas, layout, NULL, &anim);
+    Rectangle treeArea{ 0.0f, 286.0f, (float)Theme::SCREEN_W,
+        (float)Theme::SCREEN_H - 286.0f - 114.0f };
+    DrawRectangleRec(Rectangle{ 0.0f, 0.0f, (float)Theme::SCREEN_W, (float)Theme::SCREEN_H }, Color{ 10, 8, 20, 255 });
+    rend.handleView(treeArea, layout);
+    rend.sync(dt, treeArea, layout, NULL, &anim);
     anim.computeStates((TreeNode*)tree.getRoot(), states);
-    rend.drawTree(canvas, layout, &anim, states, NULL, showTags, -1);
+    rend.drawTree(treeArea, layout, &anim, states, NULL, showTags, -1);
 
     UI::TextCentered("ENDLESS AVL SURVIVAL", Rectangle{ 0, 24, (float)Theme::SCREEN_W, 40 }, 34, Theme::Gold());
     UI::Text("Survived: " + UI::Num((int)survivedTime) + "s   Score: " + UI::Num((int)(survivedTime * 25.0f)) +
@@ -226,11 +227,11 @@ int Endless::frame(float dt, Leaderboard& board, bool showTags)
 
     if (pendingOperation != 0 && !gameOver)
     {
-        UI::Text(pendingOperation == 1 ? "REQUEST: INSERT KEY" : "REQUEST: DELETE KEY", 36, 150, 22, Theme::Gold());
+        UI::Text(pendingOperation == 1 ? "REQUEST: INSERT KEY" : "REQUEST: DELETE KEY", 36, 136, 22, Theme::Gold());
         UI::Text("Key: " + UI::Num(pendingKey) + "     Time left: " + UI::Num((int)(requestTimeLeft * 10.0f)) + " tenths",
-            36, 180, 20, Theme::Text());
+            36, 166, 20, Theme::Text());
 
-        Rectangle meter{ 36, 212, 280, 14 };
+        Rectangle meter{ 36, 196, 280, 14 };
         DrawRectangleRec(meter, Theme::Panel());
         float maxWindow = 3.0f - survivedTime * 0.025f;
         if (maxWindow < 0.9f) maxWindow = 0.9f;
@@ -250,17 +251,30 @@ int Endless::frame(float dt, Leaderboard& board, bool showTags)
     {
         UI::WrappedText("A request arrives after each animation. Choose the matching insert or delete before time runs out. "
             "Requests speed up as you survive. Score = seconds survived x 25.",
-            Rectangle{ 36, 150, 530, 64 }, 15, Theme::TextDim());
+            Rectangle{ 36, 144, 760, 64 }, 15, Theme::TextDim());
     }
 
     float cx = Theme::SCREEN_W / 2.0f;
-    if (gameOver && UI::Button(Rectangle{ cx - 220, (float)Theme::SCREEN_H - 76, 180, 46 }, "Restart"))
+    if (gameOver)
     {
-        start();
+        float actionY = (float)Theme::SCREEN_H - 70.0f;
+        if (UI::Button(Rectangle{ cx - 210.0f, actionY, 180, 46 }, "Restart"))
+        {
+            start();
+        }
+        if (UI::Button(Rectangle{ cx + 30.0f, actionY, 180, 46 }, "Back") || IsKeyPressed(KEY_ESCAPE))
+        {
+            if (!scoreSaved && survivedTime >= 1.0f)
+            {
+                board.add("Endless AVL", (int)(survivedTime * 25.0f));
+                scoreSaved = true;
+            }
+            next = Scr::MENU;
+        }
     }
-    if (UI::Button(Rectangle{ cx + 40, (float)Theme::SCREEN_H - 76, 180, 46 }, "Back") || IsKeyPressed(KEY_ESCAPE))
+    else if (UI::Button(Rectangle{ cx - 90.0f, (float)Theme::SCREEN_H - 70.0f, 180, 46 }, "Back") || IsKeyPressed(KEY_ESCAPE))
     {
-        if (!scoreSaved && survivedTime >= 1.0f)          // leaving ends the run: bank the score
+        if (!scoreSaved && survivedTime >= 1.0f)
         {
             board.add("Endless AVL", (int)(survivedTime * 25.0f));
             scoreSaved = true;

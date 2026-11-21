@@ -1,9 +1,10 @@
 1572 Endless AVL
+1195 Endless AVL
 970 Level 2.2
 970 Level 2.3
+970 Level 2.2
+970 Level 2.2
 960 Level 2.1
+950 Level 3.3
+920 Level 2.4
 910 Level 1.5
-860 Level 1.2
-691 Endless AVL
-331 Endless AVL
-208 Endless AVL
