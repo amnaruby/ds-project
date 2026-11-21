@@ -14,7 +14,7 @@ void HUD::drawAlarm(Rectangle r, int alarm, int capacity)
     DrawRectangleRec(Rectangle{ r.x, r.y, r.width * frac, r.height }, c);
     DrawRectangleLinesEx(r, 1.0f, Theme::PanelEdge());
 
-    // tick marks every step when the meter is small enough
+
     if (capacity > 0 && capacity <= 40)
         for (int i = 1; i < capacity; i++)
         {

@@ -74,7 +74,6 @@ void Renderer::handleView(Rectangle canvas, const LayoutEngine& layout)
             zoom *= (1.0f + wheel * 0.12f);
             if (zoom < 0.15f) zoom = 0.15f;
             if (zoom > 3.0f) zoom = 3.0f;
-            // keep the world point under the mouse fixed
             float wx = (m.x - canvas.x - offX) / oldZoom;
             float wy = (m.y - canvas.y - offY) / oldZoom;
             offX = m.x - canvas.x - wx * zoom;
@@ -96,16 +95,15 @@ void Renderer::handleView(Rectangle canvas, const LayoutEngine& layout)
         else
             dragging = false;
     }
-    if (IsKeyPressed(KEY_F)) autoFit = true;   // F = fit to screen
+    if (IsKeyPressed(KEY_F)) autoFit = true;
 }
 
 void Renderer::sync(float dt, Rectangle canvas, const LayoutEngine& layout,
-                    const LayoutEngine* previous, const AnimationController* anim)
+    const LayoutEngine* previous, const AnimationController* anim)
 {
     float k = dt * 10.0f;
     if (k > 1.0f) k = 1.0f;
 
-    // 1. nodes that exist in the model right now
     for (int i = 0; i < layout.count(); i++)
     {
         const NodePos& p = layout.at(i);
@@ -113,7 +111,7 @@ void Renderer::sync(float dt, Rectangle canvas, const LayoutEngine& layout,
 
         if (anim && !anim->isRevealed(p.id))
         {
-            if (d >= 0) drawn.removeAt(d);      // keep it hidden until its INSERT event plays
+            if (d >= 0) drawn.removeAt(d);
             continue;
         }
 
@@ -127,7 +125,7 @@ void Renderer::sync(float dt, Rectangle canvas, const LayoutEngine& layout,
             n.alpha = 1.0f;
             n.ghost = false;
             n.value = p.node ? p.node->value : 0;
-            if (p.node && p.node->parent)       // grow out of the parent
+            if (p.node && p.node->parent)
             {
                 int pd = findDrawn(p.node->parent->id);
                 if (pd >= 0) { n.x = drawn[pd].x; n.y = drawn[pd].y; }
@@ -145,7 +143,6 @@ void Renderer::sync(float dt, Rectangle canvas, const LayoutEngine& layout,
         if (p.node) n.value = p.node->value;
     }
 
-    // 2. nodes that disappeared from the model: keep them as ghosts until their UNLINK event plays
     for (int i = drawn.size() - 1; i >= 0; i--)
     {
         if (layout.find(drawn[i].id)) continue;
@@ -160,7 +157,6 @@ void Renderer::sync(float dt, Rectangle canvas, const LayoutEngine& layout,
         if (n.alpha <= 0.02f) drawn.removeAt(i);
     }
 
-    // 3. camera: smoothly fit the whole tree into the canvas while autoFit is on
     if (autoFit && layout.count() > 0)
     {
         float margin = Theme::NODE_R + 30.0f;
@@ -199,7 +195,7 @@ int Renderer::nodeAt(Vector2 mouse, Rectangle canvas, const LayoutEngine& layout
 }
 
 void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const AnimationController* anim,
-                        const DynArray<int>& states, const DynArray<int>* notes, bool showTags, int hoverId)
+    const DynArray<int>& states, const DynArray<int>* notes, bool showTags, int hoverId)
 {
     BeginScissorMode((int)canvas.x, (int)canvas.y, (int)canvas.width, (int)canvas.height);
 
@@ -207,7 +203,6 @@ void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const Anim
     float lineW = zoom * 2.5f < 1.0f ? 1.0f : zoom * 2.5f;
     double now = GetTime();
 
-    // ---- edges (parent -> child), drawn first so nodes cover their ends
     for (int i = 0; i < layout.count(); i++)
     {
         TreeNode* n = layout.at(i).node;
@@ -231,7 +226,6 @@ void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const Anim
         }
     }
 
-    // ---- nodes
     for (int i = 0; i < drawn.size(); i++)
     {
         const Drawn& d = drawn[i];
@@ -255,6 +249,8 @@ void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const Anim
 
         int st = (d.id >= 0 && d.id < states.size()) ? states[d.id] : 0;
         Color fill = ColorFor(st);
+        if (d.value < 0 && st == AnimationController::ST_NONE)
+            fill = Theme::Alpha(Theme::Node(), 0.35f);
 
         if (st == AnimationController::ST_CURRENT)
         {
@@ -264,7 +260,6 @@ void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const Anim
 
         DrawCircleV(s, rr, fill);
 
-        // outline: colour is never the only signal -> thicker / dashed-style outline per state
         Color edge = (d.id == hoverId) ? Theme::Gold() : Theme::Mix(fill, Color{ 255, 255, 255, 255 }, 0.45f);
         DrawCircleLines((int)s.x, (int)s.y, rr, edge);
         if (st != AnimationController::ST_NONE || d.id == hoverId)
@@ -272,7 +267,6 @@ void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const Anim
         if (st == AnimationController::ST_SKIPPED)
             DrawLineEx(Vector2{ s.x - rr * 0.6f, s.y + rr * 0.6f }, Vector2{ s.x + rr * 0.6f, s.y - rr * 0.6f }, lineW, Theme::Alpha(Theme::Text(), 0.5f));
 
-        // value text
         int shown = d.value;
         if (anim)
         {
@@ -284,11 +278,11 @@ void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const Anim
         int fs = (int)(18 * zoom);
         if (fs >= 8)
         {
-            Color tc = (st == AnimationController::ST_FOUND) ? Color{ 20, 16, 30, 255 } : Theme::Text();
-            UI::TextCentered(std::to_string(shown), Rectangle{ s.x - rr, s.y - rr, rr * 2, rr * 2 }, fs, tc);
+            Color tc = (st == AnimationController::ST_FOUND) ? Color{ 20, 16, 30, 255 }
+            : (shown < 0) ? Theme::TextDim() : Theme::Text();
+            UI::TextCentered(shown < 0 ? "+" : std::to_string(shown), Rectangle{ s.x - rr, s.y - rr, rr * 2, rr * 2 }, fs, tc);
         }
 
-        // tag under the node (text next to colour)
         if (showTags && st != AnimationController::ST_NONE && zoom > 0.5f)
         {
             int ts = (int)(11 * zoom);
@@ -296,7 +290,6 @@ void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const Anim
             UI::TextCentered(TagFor(st), Rectangle{ s.x - 40, s.y + rr + 2, 80, 14 }, ts, Theme::Text());
         }
 
-        // optional note (for example a height) above the node
         if (notes && d.id >= 0 && d.id < notes->size() && (*notes)[d.id] >= 0)
         {
             int ns = (int)(13 * zoom);

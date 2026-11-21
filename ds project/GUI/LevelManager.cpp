@@ -42,7 +42,6 @@ void LevelManager::loadAll()
     loadError.clear();
     prefix.clear();
 
-    // Work out which folder prefix leads to data/
     std::string probe = FindData("data/levels/act1.json");
     if (!probe.empty())
         prefix = probe.substr(0, probe.size() - std::string("data/levels/act1.json").size());
@@ -74,11 +73,12 @@ void LevelManager::loadAll()
                 d.outro = o->getString("outro", "");
                 d.target = o->getInt("target");
                 d.key = o->getInt("key");
-                d.valA = o->getInt("a");
-                d.valB = o->getInt("b");
+                d.valA = o->getInt("a", o->getInt("lo"));
+                d.valB = o->getInt("b", o->getInt("hi"));
                 d.capacity = o->getInt("capacity");
                 readIntArray(o->get("pre"), d.pre);
                 readIntArray(o->get("in"), d.in);
+                readIntArray(o->get("post"), d.post);
                 readIntArray(o->get("keys"), d.keys);
 
                 const JsonValue* ord = o->get("orders");
@@ -92,7 +92,6 @@ void LevelManager::loadAll()
             delete root;
         }
 
-        // The campaign map always shows 5 levels per act.
         int added = levels.size() - before;
         for (int n = added + 1; n <= 5; n++)
             addPlaceholder(act, n);
@@ -114,7 +113,7 @@ bool LevelManager::unlocked(int i) const
 {
     if (i <= 0) return true;
     int j = i - 1;
-    while (j >= 0 && !levels[j].playable()) j--;   // unbuilt levels never block progress
+    while (j >= 0 && !levels[j].playable()) j--;
     if (j < 0) return true;
     return stars[j] > 0;
 }
