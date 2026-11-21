@@ -1,7 +1,7 @@
 #ifndef SCREENIDS_H
 #define SCREENIDS_H
 
-// Screen numbers used by the ScreenManager (no enums allowed, so plain constants).
+                                                                                   
 struct Scr
 {
     static constexpr int NONE = -1;

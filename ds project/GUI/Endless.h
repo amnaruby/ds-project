@@ -23,7 +23,7 @@ private:
     float spawnTimer;
     float survivedTime;
     float requestTimeLeft;
-    int pendingOperation; // 0 = waiting, 1 = insert, 2 = delete
+    int pendingOperation;                                       
     int pendingKey;
     bool gameOver;
     bool scoreSaved;

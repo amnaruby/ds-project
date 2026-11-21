@@ -38,9 +38,9 @@ public:
     BSTNode* successor(int key) const;
     BSTNode* predecessor(int key) const;
 
-    // Returned arrays contain keys. Caller must use delete[].
+                                                              
     int* rangeQuery(int low, int high, int& count, EventLog* events = NULL) const;
-    BSTNode* kthSmallest(int k) const; // k is 1-based.
+    BSTNode* kthSmallest(int k) const;                 
     BSTNode* lcaBST(int keyA, int keyB) const;
     int* inorderKeys(int& count) const;
 };

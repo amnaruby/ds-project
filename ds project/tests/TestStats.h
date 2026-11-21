@@ -3,8 +3,8 @@
 
 #include <iostream>
 
-// Pass/fail counters. A struct (passed by reference) instead of global variables,
-// because globals are not allowed in this project.
+                                                                                  
+                                                   
 struct TestStats
 {
     int passed;

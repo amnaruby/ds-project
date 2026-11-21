@@ -11,7 +11,7 @@
 #include "ResultScreen.h"
 #include "Sandbox.h"
 
-// The screen state machine: owns every screen and decides which one is shown.
+                                                                              
 class ScreenManager
 {
 private:
@@ -37,8 +37,8 @@ private:
 
 public:
     ScreenManager();
-    void init();                 // loads levels, progress and the leaderboard
-    void frame(float dt);        // update + draw the current screen
+    void init();                                                              
+    void frame(float dt);                                           
     bool wantsQuit() const { return quitRequested; }
 };
 

@@ -98,8 +98,8 @@ void Endless::start()
 
 void Endless::queueOperation()
 {
-    // Keep the tree readable and avoid duplicate insert requests. Deletions always
-    // target a key that currently exists; only one request may be pending at once.
+                                                                                   
+                                                                                   
     bool doInsert = tree.empty() || (tree.size() < 80 && nextRand(100) < 55);
     if (tree.size() >= 80) doInsert = false;
 
@@ -122,7 +122,7 @@ void Endless::queueOperation()
     else
     {
         AVLNode* victim = tree.kth(1 + nextRand(tree.size()));
-        // The tree can only be empty if a future change bypasses the insert guard.
+                                                                                   
         if (!victim)
         {
             pendingOperation = 1;
@@ -131,7 +131,7 @@ void Endless::queueOperation()
         else pendingKey = victim->key;
     }
 
-    // The response window shrinks as the survival run gets longer.
+                                                                   
     requestTimeLeft = 3.0f - survivedTime * 0.025f;
     if (requestTimeLeft < 0.9f) requestTimeLeft = 0.9f;
     spawnTimer = 0.0f;

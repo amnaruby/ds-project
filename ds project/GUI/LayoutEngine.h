@@ -10,11 +10,11 @@ struct NodePos
     float x;
     float y;
     int depth;
-    TreeNode* node;     // NULL for heap layouts
+    TreeNode* node;                             
 };
 
-// Computes (x, y) for every node. Works for BinaryTree / BST (TreeNode*) and for heaps (index maths).
-// Coordinates are in "world" units; the Renderer applies zoom and pan.
+                                                                                                      
+                                                                       
 class LayoutEngine
 {
 private:
@@ -28,10 +28,10 @@ private:
 public:
     LayoutEngine();
 
-    // x = inorder rank * H_GAP, y = depth * V_GAP
+                                                  
     void layoutTree(TreeNode* root);
 
-    // Heap with `count` array slots: node id == array index.
+                                                             
     void layoutHeap(int count);
 
     int count() const { return pos.size(); }

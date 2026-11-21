@@ -1,18 +1,18 @@
 #ifndef DYNARRAY_H
 #define DYNARRAY_H
 
-#include <cstddef>   // NULL
+#include <cstddef>          
 #include <cassert>
 
-// Our own growable array (the STL is not allowed, so this replaces std::vector).
-// Shared + frozen file: do not change the public interface without telling your partner.
+                                                                                 
+                                                                                         
 template <typename T>
 class DynArray
 {
 private:
     T* data;
-    int count;      // elements in use
-    int capacity;   // allocated slots
+    int count;                        
+    int capacity;                     
 
     void grow(int minCapacity)
     {
@@ -22,7 +22,7 @@ private:
 
         T* newData = new T[newCap];
 
-        int toCopy = (count < newCap) ? count : newCap;   // never copy more than fits
+        int toCopy = (count < newCap) ? count : newCap;                               
         for (int i = 0; i < toCopy; i++)
             newData[i] = data[i];
 
@@ -31,7 +31,7 @@ private:
         capacity = newCap;
     }
 
-    void copyFrom(const DynArray& other)   // only called on an empty array
+    void copyFrom(const DynArray& other)                                   
     {
         if (other.count > 0)
         {
@@ -69,7 +69,7 @@ public:
 
     void push_back(const T& value)
     {
-        T copy = value;                  // value may live inside this array; grow() would free it
+        T copy = value;                                                                           
         if (count == capacity)
             grow(count + 1);
         data[count] = copy;
@@ -82,7 +82,7 @@ public:
         count--;
     }
 
-    // Remove element i and shift the rest left (keeps order).
+                                                              
     void removeAt(int i)
     {
         assert(i >= 0 && i < count);
@@ -105,7 +105,7 @@ public:
 
     int size() const { return count; }
     bool empty() const { return count == 0; }
-    void clear() { count = 0; }   // keeps the memory for reuse
+    void clear() { count = 0; }                                
 };
 
 #endif

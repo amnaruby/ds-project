@@ -5,17 +5,17 @@
 #include "../model/TreeNode.h"
 #include "../model/DynArray.h"
 
-// Plays an EventLog one event at a time. The model has already finished the operation, so the
-// controller works out "what should be on screen after N events" from the log:
-//   * which nodes are visited / current / skipped / result,
-//   * which inserted nodes have not appeared yet,
-//   * which values are still swapped back,
-//   * the alarm cost so far.
-// Because everything is derived from the index N, stepping back and the scrubber come for free.
+                                                                                              
+                                                                               
+                                                            
+                                                  
+                                           
+                             
+                                                                                                
 class AnimationController
 {
 public:
-    // Node display states (also used by the levels for their own marks).
+                                                                         
     static constexpr int ST_NONE = 0;
     static constexpr int ST_VISITED = 1;
     static constexpr int ST_CURRENT = 2;
@@ -30,9 +30,9 @@ public:
 
 private:
     EventLog log;
-    int index;          // number of events already played
+    int index;                                            
     float timer;
-    float speed;        // 0.25 .. 4
+    float speed;                    
     bool isPlaying;
 
     float stepSeconds() const { return 0.65f / speed; }
@@ -65,21 +65,21 @@ public:
     int  size() const { return log.size(); }
     const EventLog& getLog() const { return log; }
 
-    // 0..1 progress inside the current step (1 when paused / stepping manually).
+                                                                                 
     float stepProgress() const;
 
-    // Event that was played last (NULL if none yet).
+                                                     
     const Event* current() const;
 
     int alarmSoFar() const;
 
-    // Fills `states` (indexed by node id) for the tree `root`.
+                                                               
     void computeStates(TreeNode* root, DynArray<int>& states) const;
 
-    bool isRevealed(int id) const;                  // false while an INSERT of this node is still to come
-    bool isUnlinkPending(int id) const;             // true while an UNLINK of this node is still to come
-    int  displayValue(int id, int actual) const;    // undoes SWAP_VALUE events that have not played yet
-    int  unlinkValue(int id, int fallback) const;   // key of a node that is about to be unlinked
+    bool isRevealed(int id) const;                                                                        
+    bool isUnlinkPending(int id) const;                                                                  
+    int  displayValue(int id, int actual) const;                                                        
+    int  unlinkValue(int id, int fallback) const;                                                
 };
 
 #endif
