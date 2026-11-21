@@ -1810,7 +1810,16 @@ int LevelScreen::frame(float dt, LevelResult& out)
     if (UI::Button(Rectangle{ bx, tb.y + 6, 80, 36 }, "Hint (H)") || wantHint)
     {
         hintId = computeHint();
-        if (hintId >= 0) { hintTimer = 3.0f; score.useHint(); say("Hint used: stars are capped at 2.", Theme::Yellow()); }
+        if (hintId >= 0)
+        {
+            hintTimer = 3.0f;
+            score.useHint();
+            say("Hint: Look at the highlighted room!", Theme::Yellow());
+        }
+        else
+        {
+            say("No hint available right now.", Theme::Yellow());
+        }
     }
     bx += 88;
     if (UI::Button(Rectangle{ bx, tb.y + 6, 80, 36 }, "Reset"))

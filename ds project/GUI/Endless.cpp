@@ -1,5 +1,6 @@
 #include "Endless.h"
 #include "ScreenIds.h"
+#include <ctime>
 #include "UIWidgets.h"
 #include "../model/Validator.h"
 #include "../model/EventLog.h"
@@ -83,7 +84,8 @@ void Endless::start()
     anim.clear();
     rend.reset();
     states.clear();
-    rng = 424242u;
+    static unsigned int seedCounter = 0;
+    rng = (unsigned int)time(NULL) + seedCounter++;
     spawnTimer = 0.0f;
     survivedTime = 0.0f;
     requestTimeLeft = 0.0f;
