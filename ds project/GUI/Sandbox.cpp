@@ -663,7 +663,11 @@ int Sandbox::frame(float dt)
 	y += 44;
 
 	inA.frame(Rectangle{ side.x + 50, y, 100, 30 }, "A:");
-	if (mode != M_HEAP) inB.frame(Rectangle{ side.x + 210, y, 100, 30 }, "B:");
+	if (mode != M_HEAP)
+	{
+		const char* bLabel = mode == M_BINARY ? "LCA B:" : "Range B:";
+		inB.frame(Rectangle{ side.x + 260, y, 80, 30 }, bLabel);
+	}
 	y += 40;
 
 	const char* binLabels[8] = { "Insert A", "Preorder", "Inorder", "Postorder", "Level order", "Mirror", "Height / diameter", "LCA of A, B" };
