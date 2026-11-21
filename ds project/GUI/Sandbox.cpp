@@ -622,12 +622,11 @@ int Sandbox::frame(float dt)
 	if (IsKeyPressed(KEY_ESCAPE)) next = Scr::MENU;
 
 	DrawRectangleRec(canvas, Color{ 10, 8, 20, 255 });
-	bool showTags = settings ? settings->showTags : true;
 	int hover = -1;
 
 	if (mode == M_HEAP)
 	{
-		heapView.draw(canvas, anim, showTags);
+		heapView.draw(canvas, anim);
 	}
 	else
 	{
@@ -635,7 +634,7 @@ int Sandbox::frame(float dt)
 		hover = rend.nodeAt(mouse, canvas, layout);
 		rend.sync(dt, canvas, layout, NULL, &anim);
 		anim.computeStates(rootNode(), states);
-		rend.drawTree(canvas, layout, &anim, states, NULL, showTags, hover);
+		rend.drawTree(canvas, layout, &anim, states, NULL, hover);
 		if (layout.count() == 0)
 		{
 			UI::TextCentered("Empty tree - type a number and press Insert, or Random", canvas, 20, Theme::TextDim());

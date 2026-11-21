@@ -185,7 +185,7 @@ void Endless::applyPendingOperation(bool insert, Leaderboard& board)
     if (!Validator::validateAVL(tree)) endRun(board, "AVL validation failed. Game over.");
 }
 
-int Endless::frame(float dt, Leaderboard& board, bool showTags)
+int Endless::frame(float dt, Leaderboard& board)
 {
     int next = Scr::NONE;
 
@@ -218,7 +218,7 @@ int Endless::frame(float dt, Leaderboard& board, bool showTags)
     rend.handleView(treeArea, layout);
     rend.sync(dt, treeArea, layout, NULL, &anim);
     anim.computeStates((TreeNode*)tree.getRoot(), states);
-    rend.drawTree(treeArea, layout, &anim, states, NULL, showTags, -1);
+    rend.drawTree(treeArea, layout, &anim, states, NULL, -1);
 
     UI::TextCentered("ENDLESS AVL SURVIVAL", Rectangle{ 0, 24, (float)Theme::SCREEN_W, 40 }, 34, Theme::Gold());
     UI::Text("Survived: " + UI::Num((int)survivedTime) + "s   Score: " + UI::Num((int)(survivedTime * 25.0f)) +

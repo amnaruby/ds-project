@@ -37,7 +37,7 @@ void HeapView::replay(const AnimationController& anim)
     }
 }
 
-void HeapView::draw(Rectangle canvas, const AnimationController& anim, bool showTags)
+void HeapView::draw(Rectangle canvas, const AnimationController& anim)
 {
     replay(anim);
     int n = values.size();
@@ -129,12 +129,11 @@ void HeapView::draw(Rectangle canvas, const AnimationController& anim, bool show
         if (st != AnimationController::ST_NONE) DrawCircleLines((int)s.x, (int)s.y, r + 2, Theme::Text());
         int fs = (int)(18 * zoom);
         if (fs >= 8) UI::TextCentered(std::to_string(val), Rectangle{ s.x - r, s.y - r, r * 2, r * 2 }, fs, Theme::Text());
-        if (showTags && zoom > 0.5f)
+        if (zoom > 0.5f)
         {
             const char* tag = (i == 0 && st == AnimationController::ST_TARGET) ? "max" : Renderer::TagFor(st);
             if (tag[0]) UI::TextCentered(tag, Rectangle{ s.x - 40, s.y + r + 2, 80, 14 }, 11, Theme::Text());
         }
-
         float dx = mouse.x - s.x, dy = mouse.y - s.y;
         if (dx * dx + dy * dy <= r * r) hover = shownIndex;
     }

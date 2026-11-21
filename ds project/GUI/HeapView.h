@@ -32,7 +32,7 @@ public:
     int arraySize() const { return values.size(); }
 
                                                                                        
-    void draw(Rectangle canvas, const AnimationController& anim, bool showTags);
+    void draw(Rectangle canvas, const AnimationController& anim);
 };
 
 #endif

@@ -1673,11 +1673,9 @@ int LevelScreen::frame(float dt, LevelResult& out)
     if (IsKeyPressed(KEY_ESCAPE)) next = Scr::CAMPAIGN;
 
     DrawRectangleRec(canvas, Color{ 10, 8, 20, 255 });
-    bool showTags = settings ? settings->showTags : true;
-
     if (useHeap)
     {
-        heapView.draw(treeArea, anim, showTags);
+        heapView.draw(treeArea, anim);
     }
     else
     {
@@ -1690,7 +1688,7 @@ int LevelScreen::frame(float dt, LevelResult& out)
         if (flashTimer > 0 && flashId >= 0 && flashId < states.size()) states[flashId] = AnimationController::ST_ALERT;
 
         const DynArray<int>* showNotes = (strEq(def.kind, "height") || strEq(def.kind, "avl_bf")) ? &notes : NULL;
-        rend.drawTree(activeTreeArea, layout, &anim, states, showNotes, showTags, hover);
+        rend.drawTree(activeTreeArea, layout, &anim, states, showNotes, hover);
 
         if (isReconKind())
             drawReconTray(treeArea);

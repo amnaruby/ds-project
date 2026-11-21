@@ -130,27 +130,21 @@ int ScreenManager::drawSettings()
 		if (settings.animSpeed > 4.0f) settings.animSpeed = 4.0f;
 	}
 
-	UI::Text("Text tags next to colours: " + UI::Num(settings.showTags ? 1 : 0), cx - 200, 270, 24, Theme::Text());
-	if (UI::Button(Rectangle{ cx + 110, 262, 94, 40 }, settings.showTags ? "Turn off" : "Turn on"))
-	{
-		settings.showTags = !settings.showTags;
-	}
-
-	UI::Text("Text size: " + UI::Num((int)(settings.textScale * 100 + 0.5f)) + "%", cx - 200, 340, 24, Theme::Text());
-	if (UI::Button(Rectangle{ cx + 110, 332, 44, 40 }, "-"))
+	UI::Text("Text size: " + UI::Num((int)(settings.textScale * 100 + 0.5f)) + "%", cx - 200, 270, 24, Theme::Text());
+	if (UI::Button(Rectangle{ cx + 110, 262, 44, 40 }, "-"))
 	{
 		settings.textScale -= 0.1f;
 		if (settings.textScale < 1.0f) settings.textScale = 1.0f;
 		UI::SetTextScale(settings.textScale);
 	}
-	if (UI::Button(Rectangle{ cx + 160, 332, 44, 40 }, "+"))
+	if (UI::Button(Rectangle{ cx + 160, 262, 44, 40 }, "+"))
 	{
 		settings.textScale += 0.1f;
 		if (settings.textScale > 1.8f) settings.textScale = 1.8f;
 		UI::SetTextScale(settings.textScale);
 	}
 
-	if (UI::Button(Rectangle{ cx - 100, 440, 200, 50 }, "Back", true, false, 22) || IsKeyPressed(KEY_ESCAPE))
+	if (UI::Button(Rectangle{ cx - 100, 370, 200, 50 }, "Back", true, false, 22) || IsKeyPressed(KEY_ESCAPE))
 	{
 		next = Scr::MENU;
 	}
@@ -237,7 +231,7 @@ void ScreenManager::frame(float dt)
 		break;
 
 	case Scr::ENDLESS:
-		next = endless.frame(dt, board, settings.showTags);
+		next = endless.frame(dt, board);
 		break;
 
 	case Scr::LEADERBOARD:

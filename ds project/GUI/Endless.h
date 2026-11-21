@@ -38,7 +38,7 @@ public:
     Endless();
 
     void start();
-    int frame(float dt, Leaderboard& board, bool showTags);
+    int frame(float dt, Leaderboard& board);
 };
 
 #endif
