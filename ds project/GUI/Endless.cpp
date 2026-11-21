@@ -1,5 +1,6 @@
 #include "Endless.h"
 #include "ScreenIds.h"
+#include <ctime>
 #include "UIWidgets.h"
 #include "../model/Validator.h"
 #include "../model/EventLog.h"
@@ -64,7 +65,8 @@ static void appendInt(char* dst, int val, int maxLen)
 }
 
 Endless::Endless()
-    : rng(424242u), spawnTimer(0.0f), survivedTime(0.0f), gameOver(false), scoreSaved(false)
+    : rng(424242u), spawnTimer(0.0f), survivedTime(0.0f), requestTimeLeft(0.0f),
+      pendingOperation(0), pendingKey(0), gameOver(false), scoreSaved(false)
 {
     copyStr(info, "AVL Endless Survival active.", 160);
 }
@@ -82,12 +84,105 @@ void Endless::start()
     anim.clear();
     rend.reset();
     states.clear();
-    rng = 424242u;
+    static unsigned int seedCounter = 0;
+    rng = (unsigned int)time(NULL) + seedCounter++;
     spawnTimer = 0.0f;
     survivedTime = 0.0f;
+    requestTimeLeft = 0.0f;
+    pendingOperation = 0;
+    pendingKey = 0;
     gameOver = false;
     scoreSaved = false;
     copyStr(info, "AVL Endless Survival active.", 160);
+}
+
+void Endless::queueOperation()
+{
+    // Keep the tree readable and avoid duplicate insert requests. Deletions always
+    // target a key that currently exists; only one request may be pending at once.
+    bool doInsert = tree.empty() || (tree.size() < 80 && nextRand(100) < 55);
+    if (tree.size() >= 80) doInsert = false;
+
+    pendingOperation = doInsert ? 1 : 2;
+    if (doInsert)
+    {
+        pendingKey = 1 + nextRand(9999);
+        int attempts = 0;
+        while (tree.search(pendingKey) && attempts < 100)
+        {
+            pendingKey = 1 + nextRand(9999);
+            attempts++;
+        }
+        if (tree.search(pendingKey))
+        {
+            pendingKey = 1;
+            while (tree.search(pendingKey)) pendingKey++;
+        }
+    }
+    else
+    {
+        AVLNode* victim = tree.kth(1 + nextRand(tree.size()));
+        // The tree can only be empty if a future change bypasses the insert guard.
+        if (!victim)
+        {
+            pendingOperation = 1;
+            pendingKey = 1 + nextRand(9999);
+        }
+        else pendingKey = victim->key;
+    }
+
+    // The response window shrinks as the survival run gets longer.
+    requestTimeLeft = 3.0f - survivedTime * 0.025f;
+    if (requestTimeLeft < 0.9f) requestTimeLeft = 0.9f;
+    spawnTimer = 0.0f;
+}
+
+void Endless::endRun(Leaderboard& board, const char* message)
+{
+    gameOver = true;
+    pendingOperation = 0;
+    if (!scoreSaved)
+    {
+        board.add("Endless AVL", (int)(survivedTime * 25.0f));
+        scoreSaved = true;
+    }
+    copyStr(info, message, 160);
+}
+
+void Endless::applyPendingOperation(bool insert, Leaderboard& board)
+{
+    if (gameOver || pendingOperation == 0 || !anim.finished()) return;
+
+    if (insert != (pendingOperation == 1))
+    {
+        endRun(board, "Wrong operation. The vault alarm reached you.");
+        return;
+    }
+
+    const int key = pendingKey;
+    EventLog log;
+    bool succeeded = false;
+    if (insert) succeeded = tree.insert(key, &log);
+    else succeeded = tree.remove(key, &log);
+
+    if (!succeeded)
+    {
+        endRun(board, "Operation failed. The vault alarm reached you.");
+        return;
+    }
+
+    log.add(Event::DONE);
+    anim.load(log, true);
+    pendingOperation = 0;
+    requestTimeLeft = 0.0f;
+    spawnTimer = 0.0f;
+
+    copyStr(info, insert ? "Inserted key " : "Removed key ", 160);
+    appendInt(info, key, 160);
+    appendStr(info, " | rotations=", 160);
+    appendInt(info, (int)tree.getRotationCount(), 160);
+
+    if (!Validator::validateAVL(tree)) endRun(board, "AVL validation failed. Game over.");
 }
 
 int Endless::frame(float dt, Leaderboard& board, bool showTags)
@@ -97,51 +192,20 @@ int Endless::frame(float dt, Leaderboard& board, bool showTags)
     if (!gameOver)
     {
         survivedTime += dt;
-        spawnTimer += dt;
-        float interval = 1.6f - survivedTime * 0.02f;
-        if (interval < 0.45f) interval = 0.45f;
-
-        if (spawnTimer >= interval)
+        if (pendingOperation != 0)
         {
-            spawnTimer = 0.0f;
-            int rVal = nextRand(100);
-            EventLog log;
-
-            if (tree.size() < 4 || rVal < 62)
+            requestTimeLeft -= dt;
+            if (requestTimeLeft <= 0.0f)
             {
-                int k = 1 + nextRand(99);
-                if (tree.insert(k, &log))
-                {
-                    log.add(Event::DONE);
-                    anim.load(log, true);
-                    copyStr(info, "Inserted key ", 160);
-                    appendInt(info, k, 160);
-                    appendStr(info, " | rot=", 160);
-                    appendInt(info, (int)tree.getRotationCount(), 160);
-                }
+                endRun(board, "Too slow. The vault alarm reached you.");
             }
-            else
-            {
-                int idx = 1 + nextRand(tree.size());
-                AVLNode* victim = tree.kth(idx);
-                if (victim && tree.remove(victim->key, &log))
-                {
-                    log.add(Event::DONE);
-                    anim.load(log, true);
-                    copyStr(info, "Removed key ", 160);
-                    appendInt(info, victim->key, 160);
-                    appendStr(info, " | rot=", 160);
-                    appendInt(info, (int)tree.getRotationCount(), 160);
-                }
-            }
-
-            if (!Validator::validateAVL(tree))
-            {
-                gameOver = true;
-                scoreSaved = true;
-                board.add("Endless AVL", (int)(survivedTime * 25.0f));
-                copyStr(info, "AVL validation failed. Game over.", 160);
-            }
+        }
+        else if (anim.finished())
+        {
+            spawnTimer += dt;
+            float interval = 1.35f - survivedTime * 0.0125f;
+            if (interval < 0.45f) interval = 0.45f;
+            if (spawnTimer >= interval) queueOperation();
         }
     }
 
@@ -156,12 +220,38 @@ int Endless::frame(float dt, Leaderboard& board, bool showTags)
     rend.drawTree(canvas, layout, &anim, states, NULL, showTags, -1);
 
     UI::TextCentered("ENDLESS AVL SURVIVAL", Rectangle{ 0, 24, (float)Theme::SCREEN_W, 40 }, 34, Theme::Gold());
-    UI::Text("Survived: " + UI::Num((int)survivedTime) + "s   Nodes: " + UI::Num(tree.size()) + "   Rotations: " + UI::Num((int)tree.getRotationCount()), 36, 74, 20, Theme::Text());
+    UI::Text("Survived: " + UI::Num((int)survivedTime) + "s   Score: " + UI::Num((int)(survivedTime * 25.0f)) +
+        "   Nodes: " + UI::Num(tree.size()) + "   Rotations: " + UI::Num((int)tree.getRotationCount()), 36, 74, 18, Theme::Text());
     UI::Text(info, 36, 102, 16, gameOver ? Theme::Red() : Theme::TextDim());
 
-    UI::WrappedText("Watch the AVL tree survive a stream of random inserts and deletes that gets faster every second. "
-        "Score = seconds survived x 25. Press Back to bank your score on the leaderboard.",
-        Rectangle{ 36, 132, 520, 80 }, 15, Theme::TextDim());
+    if (pendingOperation != 0 && !gameOver)
+    {
+        UI::Text(pendingOperation == 1 ? "REQUEST: INSERT KEY" : "REQUEST: DELETE KEY", 36, 150, 22, Theme::Gold());
+        UI::Text("Key: " + UI::Num(pendingKey) + "     Time left: " + UI::Num((int)(requestTimeLeft * 10.0f)) + " tenths",
+            36, 180, 20, Theme::Text());
+
+        Rectangle meter{ 36, 212, 280, 14 };
+        DrawRectangleRec(meter, Theme::Panel());
+        float maxWindow = 3.0f - survivedTime * 0.025f;
+        if (maxWindow < 0.9f) maxWindow = 0.9f;
+        float fill = requestTimeLeft / maxWindow;
+        if (fill < 0.0f) fill = 0.0f;
+        if (fill > 1.0f) fill = 1.0f;
+        DrawRectangleRec(Rectangle{ meter.x, meter.y, meter.width * fill, meter.height },
+            fill < 0.3f ? Theme::Red() : Theme::Green());
+
+        bool canAnswer = anim.finished();
+        if (UI::Button(Rectangle{ 36, 238, 150, 42 }, "Insert (I)", canAnswer) || IsKeyPressed(KEY_I))
+            applyPendingOperation(true, board);
+        if (UI::Button(Rectangle{ 198, 238, 150, 42 }, "Delete (D)", canAnswer) || IsKeyPressed(KEY_D))
+            applyPendingOperation(false, board);
+    }
+    else if (!gameOver)
+    {
+        UI::WrappedText("A request arrives after each animation. Choose the matching insert or delete before time runs out. "
+            "Requests speed up as you survive. Score = seconds survived x 25.",
+            Rectangle{ 36, 150, 530, 64 }, 15, Theme::TextDim());
+    }
 
     float cx = Theme::SCREEN_W / 2.0f;
     if (gameOver && UI::Button(Rectangle{ cx - 220, (float)Theme::SCREEN_H - 76, 180, 46 }, "Restart"))

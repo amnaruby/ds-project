@@ -22,11 +22,17 @@ private:
     unsigned int rng;
     float spawnTimer;
     float survivedTime;
+    float requestTimeLeft;
+    int pendingOperation; // 0 = waiting, 1 = insert, 2 = delete
+    int pendingKey;
     bool gameOver;
     bool scoreSaved;
     char info[160];
 
     int nextRand(int limit);
+    void queueOperation();
+    void applyPendingOperation(bool insert, Leaderboard& board);
+    void endRun(Leaderboard& board, const char* message);
 
 public:
     Endless();
