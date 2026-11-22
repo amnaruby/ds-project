@@ -1,5 +1,6 @@
 #ifndef SCREENMANAGER_H
 #define SCREENMANAGER_H
+#include "raylib.h"
 #include "Endless.h"
 #include "ScreenIds.h"
 #include "Theme.h"
@@ -17,6 +18,10 @@ class ScreenManager
 private:
     int current;
     bool quitRequested;
+    Music backgroundMusic;
+    bool audioDeviceReady;
+    bool musicLoaded;
+    bool musicEnabled;
 
     Endless endless;
     Settings settings;
@@ -38,6 +43,7 @@ private:
 public:
     ScreenManager();
     void init();                                                              
+    void shutdown();
     void frame(float dt);                                           
     bool wantsQuit() const { return quitRequested; }
 };

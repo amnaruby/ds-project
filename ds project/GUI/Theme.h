@@ -35,21 +35,21 @@ struct Theme
 
                                                                                       
                                                      
-    static Color Bg()        { return Color{ 16, 14, 28, 255 }; }
-    static Color Panel()     { return Color{ 30, 27, 48, 255 }; }
-    static Color PanelEdge() { return Color{ 82, 72, 120, 255 }; }
-    static Color Text()      { return Color{ 236, 232, 246, 255 }; }
-    static Color TextDim()   { return Color{ 150, 144, 176, 255 }; }
-    static Color Node()      { return Color{ 62, 56, 98, 255 }; }
-    static Color Edge()      { return Color{ 120, 112, 160, 255 }; }
+    static Color Bg()        { return Color{ 8, 8, 12, 255 }; }
+    static Color Panel()     { return Color{ 12, 12, 16, 255 }; }
+    static Color PanelEdge() { return Color{ 70, 70, 78, 255 }; }
+    static Color Text()      { return Color{ 238, 238, 242, 255 }; }
+    static Color TextDim()   { return Color{ 160, 160, 170, 255 }; }
+    static Color Node()      { return Color{ 34, 34, 40, 255 }; }
+    static Color Edge()      { return Color{ 100, 100, 110, 255 }; }
     static Color Green()     { return Color{ 70, 190, 110, 255 }; }
     static Color Yellow()    { return Color{ 235, 200, 70, 255 }; }
     static Color Red()       { return Color{ 225, 75, 80, 255 }; }
     static Color Blue()      { return Color{ 80, 150, 240, 255 }; }
     static Color Grey()      { return Color{ 95, 95, 110, 255 }; }
     static Color Gold()      { return Color{ 245, 190, 40, 255 }; }
-    static Color Button()    { return Color{ 52, 46, 86, 255 }; }
-    static Color ButtonHot() { return Color{ 86, 74, 140, 255 }; }
+    static Color Button()    { return Color{ 12, 12, 16, 255 }; }
+    static Color ButtonHot() { return Color{ 42, 42, 48, 255 }; }
 
     static Color Alpha(Color c, float a)
     {

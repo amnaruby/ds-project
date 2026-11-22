@@ -6,7 +6,7 @@
 int CampaignMap::frame(const LevelManager& levels)
 {
     int result = Scr::NONE;
-    UI::TextCentered("CAMPAIGN MAP", Rectangle{ 0, 12, (float)Theme::SCREEN_W, 40 }, 34, Theme::Gold());
+    UI::TextCentered("CAMPAIGN MAP", Rectangle{ 0, 20, (float)Theme::SCREEN_W, 54 }, 34, Theme::Gold());
 
     const char* actNames[4] = {
         "Act 1: The Blueprint Wing  (Binary Tree)",
@@ -19,9 +19,8 @@ int CampaignMap::frame(const LevelManager& levels)
 
     for (int act = 0; act < 4; act++)
     {
-        float y = 130.0f + act * 135.0f;
-        UI::Text(actNames[act], 60, y - 58, 20, Theme::Text());
-        DrawLine(60, (int)(y - 32), Theme::SCREEN_W - 60, (int)(y - 32), Theme::PanelEdge());
+        float y = 170.0f + act * 132.0f;
+        UI::Text(actNames[act], 60, y - 64, 20, Theme::Text());
 
         for (int n = 0; n < 5; n++)
         {
@@ -58,11 +57,11 @@ int CampaignMap::frame(const LevelManager& levels)
                 int s = levels.starsOf(idx);
                 for (int k = 0; k < 3; k++)
                 {
-                    Vector2 c{ x - 18 + k * 18.0f, y + 48.0f };
+                    Vector2 c{ x - 18 + k * 18.0f, y + 40.0f };
                     if (k < s) DrawCircleV(c, 6.0f, Theme::Gold());
                     else DrawCircleLines((int)c.x, (int)c.y, 6.0f, Theme::TextDim());
                 }
-                UI::TextCentered(UI::Num(s) + "/3", Rectangle{ x - 30, y + 58, 60, 14 }, 12, Theme::TextDim());
+                UI::TextCentered(UI::Num(s) + "/3", Rectangle{ x - 30, y + 48, 60, 14 }, 12, Theme::TextDim());
             }
 
             if (hover)
