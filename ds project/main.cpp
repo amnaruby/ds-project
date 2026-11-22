@@ -1,4 +1,5 @@
 #include <cstring>
+#include<iostream>
 #include "raylib.h"
 #include "gui/ScreenManager.h"
 #include "gui/Theme.h"
@@ -14,15 +15,46 @@ void runBenchmarks();
 
 static int runTests()
 {
-    TestStats t;
-    runDynArrayTests(t);
-    runEventLogTests(t);
-    runBinaryTreeTests(t);
-    runBSTTests(t);
-    runAVLTests(t);
-    runMaxHeapTests(t);
-    t.report();
-    return t.failed == 0 ? 0 : 1;
+    TestStats dynArray;
+    TestStats eventLog;
+    TestStats binaryTree;
+    TestStats bst;
+    TestStats avl;
+    TestStats maxHeap;
+
+    runDynArrayTests(dynArray);
+    runEventLogTests(eventLog);
+    runBinaryTreeTests(binaryTree);
+    runBSTTests(bst);
+    runAVLTests(avl);
+    runMaxHeapTests(maxHeap);
+
+    std::cout << "\n========== TEST RESULTS ==========\n";
+
+    dynArray.report("Dynamic Array");
+    eventLog.report("Event Log");
+    binaryTree.report("Binary Tree");
+    bst.report("Binary Search Tree");
+    avl.report("AVL Tree");
+    maxHeap.report("Max Heap");
+
+    int totalPassed =
+        dynArray.passed + eventLog.passed +
+        binaryTree.passed + bst.passed +
+        avl.passed + maxHeap.passed;
+
+    int totalFailed =
+        dynArray.failed + eventLog.failed +
+        binaryTree.failed + bst.failed +
+        avl.failed + maxHeap.failed;
+
+    std::cout << "----------------------------------\n";
+    std::cout << "OVERALL Passed: " << totalPassed
+        << " | Failed: " << totalFailed
+        << " | Total: " << totalPassed + totalFailed
+        << "\n==================================\n";
+
+    return totalFailed == 0 ? 0 : 1;
 }
 
 int main(int argc, char** argv)

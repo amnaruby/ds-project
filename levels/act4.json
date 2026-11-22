@@ -1,0 +1,44 @@
+{
+  "levels": [
+    {
+      "id": "4.1",
+      "title": "Activate the Vault",
+      "kind": "heap_build",
+      "brief": "Organise the treasures into a valid Max Heap. Click two elements to swap them (or use Build Max Heap) until every parent is >= its children.",
+      "keys": [ 20, 45, 15, 60, 35, 50, 10 ]
+    },
+    {
+      "id": "4.2",
+      "title": "Repair the Security Locks",
+      "kind": "heap_repair",
+      "brief": "Security locks were tampered with (marked with !). Swap violating parent-child pairs until the Max Heap property is restored.",
+      "keys": [ 70, 30, 65, 55, 45, 50, 40 ]
+    },
+    {
+      "id": "4.3",
+      "title": "Extract the Greatest Treasure",
+      "kind": "heap_extract",
+      "brief": "Extract the 3 highest-value treasures from the root into the sorted region while keeping the remaining active heap valid.",
+      "keys": [ 80, 60, 70, 30, 45, 50, 20 ],
+      "a": 3
+    },
+    {
+      "id": "4.4",
+      "title": "Race Against the Guards",
+      "kind": "heap_race",
+      "brief": "Complete 4 extract-max and heapify iterations before the alarm meter fills up.",
+      "keys": [ 90, 75, 85, 50, 60, 65, 40, 25 ],
+      "a": 4,
+      "capacity": 14
+    },
+    {
+      "id": "4.5",
+      "title": "Final Vault Boss",
+      "kind": "heap_boss",
+      "brief": "Execute the full Heap Sort workflow to sort all treasures in ascending order and unlock the final vault.",
+      "keys": [ 42, 18, 73, 29, 64, 11, 85, 50 ],
+      "capacity": 18,
+      "outro": "Final Vault Unlocked! Bottom-up heap construction runs in O(n), and Heap Sort sorts in-place in O(n log n) with O(1) extra space."
+    }
+  ]
+}

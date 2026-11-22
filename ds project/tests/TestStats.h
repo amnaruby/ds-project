@@ -3,8 +3,6 @@
 
 #include <iostream>
 
-                                                                                  
-                                                   
 struct TestStats
 {
     int passed;
@@ -23,11 +21,14 @@ struct TestStats
         }
     }
 
-    void report() const
+    void report(const char* suiteName = "TEST RESULTS") const
     {
-        std::cout << std::endl << "Passed: " << passed << "  Failed: " << failed << std::endl;
+        std::cout << suiteName
+            << " | Passed: " << passed
+            << " | Failed: " << failed
+            << " | Total: " << (passed + failed)
+            << std::endl;
     }
-
 };
 
 void runDynArrayTests(TestStats& t);
