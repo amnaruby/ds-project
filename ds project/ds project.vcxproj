@@ -143,10 +143,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="benchmark\benchmark.cpp" />
-    <ClCompile Include="GUI\Act1Levels.cpp" />
-    <ClCompile Include="GUI\Act2Levels.cpp" />
-    <ClCompile Include="GUI\Act3Levels.cpp" />
-    <ClCompile Include="GUI\Act4Levels.cpp" />
     <ClCompile Include="GUI\AnimationController.cpp" />
     <ClCompile Include="GUI\CampaignMap.cpp" />
     <ClCompile Include="GUI\Endless.cpp" />
@@ -165,7 +161,6 @@
     <ClCompile Include="GUI\ScoreSystem.cpp" />
     <ClCompile Include="GUI\ScreenManager.cpp" />
     <ClCompile Include="GUI\UIWidgets.cpp" />
-    <ClCompile Include="GUI\UndoManager.cpp" />
     <ClCompile Include="main.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
@@ -181,10 +176,6 @@
     <ClCompile Include="tests\testMaxHeap.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="GUI\Act1Levels.h" />
-    <ClInclude Include="GUI\Act2Levels.h" />
-    <ClInclude Include="GUI\Act3Levels.h" />
-    <ClInclude Include="GUI\Act4Levels.h" />
     <ClInclude Include="GUI\AnimationController.h" />
     <ClInclude Include="GUI\CampaignMap.h" />
     <ClInclude Include="GUI\Endless.h" />

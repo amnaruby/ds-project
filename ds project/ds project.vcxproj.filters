@@ -51,18 +51,6 @@
     <ClCompile Include="tests\testEventLog.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="GUI\Act1Levels.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="GUI\Act2Levels.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="GUI\Act3Levels.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="GUI\Act4Levels.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="GUI\AnimationController.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -117,9 +105,6 @@
     <ClCompile Include="GUI\UIWidgets.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="GUI\UndoManager.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="model\BinaryTree.h">
@@ -150,18 +135,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="tests\TestStats.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="GUI\Act1Levels.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="GUI\Act2Levels.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="GUI\Act3Levels.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="GUI\Act4Levels.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="GUI\AnimationController.h">
