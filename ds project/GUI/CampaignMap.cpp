@@ -2,10 +2,53 @@
 #include "ScreenIds.h"
 #include "Theme.h"
 #include "UIWidgets.h"
+#include <algorithm>
+#include <string>
+
+void CampaignMap::loadBackground()
+{
+    if (backgroundLoaded) return;
+
+    std::string path = LevelManager::FindData("data/images/campaign.png");
+    const char* prefixes[] = { "ds project/", "../ds project/", "../../ds project/", "../../../ds project/" };
+    for (int i = 0; path.empty() && i < 4; i++)
+    {
+        std::string candidate = std::string(prefixes[i]) + "data/images/campaign.png";
+        if (FileExists(candidate.c_str())) path = candidate;
+    }
+
+    if (!path.empty())
+    {
+        background = LoadTexture(path.c_str());
+        backgroundLoaded = background.id > 0;
+    }
+}
+
+void CampaignMap::unloadBackground()
+{
+    if (backgroundLoaded) UnloadTexture(background);
+    background = Texture2D{};
+    backgroundLoaded = false;
+}
 
 int CampaignMap::frame(const LevelManager& levels)
 {
     int result = Scr::NONE;
+    Rectangle screen{ 0, 0, (float)Theme::SCREEN_W, (float)Theme::SCREEN_H };
+    if (backgroundLoaded)
+    {
+        float scale = std::max(screen.width / background.width, screen.height / background.height);
+        float sourceWidth = screen.width / scale;
+        float sourceHeight = screen.height / scale;
+        Rectangle source{ (background.width - sourceWidth) / 2.0f,
+            (background.height - sourceHeight) / 2.0f, sourceWidth, sourceHeight };
+        DrawTexturePro(background, source, screen, Vector2{ 0, 0 }, 0.0f, WHITE);
+        DrawRectangleRec(screen, Theme::Alpha(Color{ 0, 0, 0, 255 }, 0.52f));
+    }
+    else
+    {
+        DrawRectangleRec(screen, Theme::Bg());
+    }
     UI::TextCentered("CAMPAIGN MAP", Rectangle{ 0, 20, (float)Theme::SCREEN_W, 54 }, 34, Theme::Gold());
 
     const char* actNames[4] = {

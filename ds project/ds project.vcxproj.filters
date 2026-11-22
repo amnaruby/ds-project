@@ -239,6 +239,9 @@
     <None Include="data\images\arrow.png">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="data\images\campaign.png">
+      <Filter>Resource Files</Filter>
+    </None>
     <None Include="data\audio\background.mp3">
       <Filter>Resource Files</Filter>
     </None>
