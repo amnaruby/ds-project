@@ -41,6 +41,8 @@ public:
     AVLNode* rotateLeft(AVLNode* node);
     AVLNode* rotateRight(AVLNode* node);
     AVLNode* rebalance(AVLNode* node);
+    bool insertUnbalanced(int key, EventLog* events = NULL);
+    bool rotateAt(int nodeId, bool rotateLeftDirection, EventLog* events = NULL);
 
     bool insert(int key, EventLog* events = NULL);
     bool remove(int key, EventLog* events = NULL);

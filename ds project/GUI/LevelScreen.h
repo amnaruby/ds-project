@@ -62,6 +62,7 @@ private:
     DynArray<int> expected;
     int currentId;
     int selectedId;
+    int rotationDragId;
     int idA, idB, lcaId;
     int labelled;
     int targetCount;
@@ -124,6 +125,7 @@ private:
     void markSubtreeState(TreeNode* node, int state);
     void onRangeNodeClick(int id);
     void doAvlInsertWithAnim(bool winAfter);
+    void finishManualAvlRotation(int draggedId, int pivotId);
     int predictRotationForInsert(int key) const;
     int deleteCaseOfTarget();
     int heapIndexAt(Vector2 mouse, Rectangle treeArea) const;

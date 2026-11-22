@@ -105,7 +105,7 @@ static TreeNode* findByValue(TreeNode* n, int v)
 LevelScreen::LevelScreen()
     : levelIndex(0), hasNext(false), settings(NULL), treeMode(0), useHeap(false),
     levelBackground{}, levelBackgroundLoaded(false), loadedBackgroundLevel(),
-    stage(ST_MAIN), round(0), pos(0), currentId(-1), selectedId(-1), idA(-1), idB(-1),
+    stage(ST_MAIN), round(0), pos(0), currentId(-1), selectedId(-1), rotationDragId(-1), idA(-1), idB(-1),
     lcaId(-1), labelled(0), targetCount(0), expectedRotType(0), pendingWinAfterAnim(false),
     reconSelected(-1), reconDragging(-1), reconNextId(2), reconShowPost(false),
     mirrorAnimIdx(0), rangeTotalMatches(0), rangeFoundMatches(0), rangeRemainingFrontier(0),
@@ -350,7 +350,7 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
     round = 0;
     pos = 0;
     expected.clear();
-    currentId = selectedId = idA = idB = lcaId = hintId = flashId = -1;
+    currentId = selectedId = rotationDragId = idA = idB = lcaId = hintId = flashId = -1;
     labelled = 0;
     targetCount = 0;
     expectedRotType = 0;
@@ -914,6 +914,49 @@ void LevelScreen::doAvlInsertWithAnim(bool winAfter)
     refreshLayout();
 }
 
+void LevelScreen::finishManualAvlRotation(int draggedId, int pivotId)
+{
+    const NodePos* draggedPos = layout.find(draggedId);
+    const NodePos* pivotPos = layout.find(pivotId);
+    if (!draggedPos || !pivotPos || !draggedPos->node || !pivotPos->node)
+        return;
+
+    AVLNode* dragged = (AVLNode*)draggedPos->node;
+    AVLNode* pivot = (AVLNode*)pivotPos->node;
+    bool rotateRight = pivot->left == dragged;
+    bool rotateLeft = pivot->right == dragged;
+
+    if (!rotateRight && !rotateLeft)
+    {
+        say("Drop a child room onto its parent pivot.", Theme::Gold());
+        return;
+    }
+
+    int chosenRotation = rotateRight ? Event::ROT_LL + 1 : Event::ROT_RR + 1;
+    if (chosenRotation != expectedRotType)
+    {
+        score.addPenalty(2, 50);
+        say("Wrong pivot or rotation! (+2 alarm, -50 pts)", Theme::Red());
+        if (score.failed()) finish(false);
+        return;
+    }
+
+    EventLog rotationEvents;
+    if (!avl.rotateAt(pivotId, rotateLeft, &rotationEvents))
+    {
+        say("That pivot cannot rotate in this direction.", Theme::Red());
+        return;
+    }
+
+    Validator::validateAVL(avl);
+    rotationEvents.add(Event::DONE);
+    anim.load(rotationEvents, true);
+    score.addSteps(1);
+    pendingWinAfterAnim = true;
+    stage = ST_ANIM;
+    refreshLayout();
+}
+
 void LevelScreen::runModelHeapBuild()
 {
     int n = workHeap.size();
@@ -1253,7 +1296,24 @@ void LevelScreen::onNodeClick(int id)
         TreeNode* next = res < 0 ? p->node->left : p->node->right;
         if (next) currentId = next->id;
         else if (strEq(def.kind, "insert")) doInsert();
-        else if (strEq(def.kind, "avl_single_rot") || strEq(def.kind, "avl_double_rot"))
+        else if (strEq(def.kind, "avl_single_rot"))
+        {
+            if (avl.insertUnbalanced(def.key))
+            {
+                AVLNode* inserted = avl.search(def.key);
+                int parentId = inserted && inserted->parent ? inserted->parent->id : -1;
+                int side = inserted && inserted->parent && inserted->parent->right == inserted ? 1 : 0;
+                playLog.add(Event::INSERT, inserted ? inserted->id : -1, parentId, side, 0, def.key);
+                stage = ST_CASE;
+                refreshLayout();
+                say("Now drag the heavy-side child onto its pivot to rotate.", Theme::Gold());
+            }
+            else
+            {
+                wrong("That key already exists in the tree");
+            }
+        }
+        else if (strEq(def.kind, "avl_double_rot"))
         {
             stage = ST_CASE;
             say("Reached insertion slot! Choose the rotation that restores balance.", Theme::Gold());
@@ -1636,7 +1696,15 @@ void LevelScreen::buildObjective(char* out, int maxLen) const
     }
     else if (strEq(def.kind, "avl_single_rot") || strEq(def.kind, "avl_double_rot"))
     {
-        appendStr(out, "Walk from the root to the leaf slot, then select the rotation case.\n", maxLen);
+        if (strEq(def.kind, "avl_single_rot"))
+        {
+            if (stage == ST_CASE)
+                appendStr(out, "Drag the heavy-side child room onto its pivot to perform the rotation.\n", maxLen);
+            else
+                appendStr(out, "Walk the search path to the insertion slot.\n", maxLen);
+        }
+        else
+            appendStr(out, "Walk from the root to the leaf slot, then select the rotation case.\n", maxLen);
     }
 
     appendStr(out, "\n", maxLen);
@@ -1731,10 +1799,28 @@ int LevelScreen::frame(float dt, LevelResult& out)
     }
     else
     {
-        if (reconDragging < 0)
+        bool manualRotation = strEq(def.kind, "avl_single_rot") && stage == ST_CASE && !finished;
+        if (manualRotation)
+        {
+            hover = rend.nodeAt(mouse, activeTreeArea, layout);
+            if (rotationDragId < 0 && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && hover >= 0)
+                rotationDragId = hover;
+
+            if (rotationDragId >= 0 && IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
+            {
+                int draggedId = rotationDragId;
+                rotationDragId = -1;
+                if (hover >= 0)
+                    finishManualAvlRotation(draggedId, hover);
+                else
+                    say("Drop the room onto the pivot room.", Theme::Gold());
+            }
+        }
+        else if (reconDragging < 0)
             rend.handleView(activeTreeArea, layout);
-        hover = rend.nodeAt(mouse, activeTreeArea, layout);
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && hover >= 0 && !finished)
+        if (!manualRotation)
+            hover = rend.nodeAt(mouse, activeTreeArea, layout);
+        if (!manualRotation && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && hover >= 0 && !finished)
         {
             onNodeClick(hover);
             refreshLayout();
@@ -1770,6 +1856,18 @@ int LevelScreen::frame(float dt, LevelResult& out)
         const DynArray<int>* showNotes = (strEq(def.kind, "height") || strEq(def.kind, "avl_bf")) ? &notes : NULL;
         rend.drawTree(activeTreeArea, layout, &anim, states, showNotes, hover);
 
+        if (rotationDragId >= 0)
+        {
+            const NodePos* draggedPos = layout.find(rotationDragId);
+            if (draggedPos && draggedPos->node)
+            {
+                DrawCircleV(mouse, 27.0f, Theme::Alpha(Theme::Gold(), 0.88f));
+                DrawCircleLines((int)mouse.x, (int)mouse.y, 27.0f, Theme::Text());
+                UI::TextCentered(std::to_string(draggedPos->node->value).c_str(),
+                    Rectangle{ mouse.x - 26.0f, mouse.y - 15.0f, 52.0f, 30.0f }, 20, Theme::Text());
+            }
+        }
+
         if (isReconKind())
             drawReconTray(treeArea);
 
@@ -1797,8 +1895,10 @@ int LevelScreen::frame(float dt, LevelResult& out)
     appendStr(titleBuf, def.title.c_str(), 256);
     UI::Text(titleBuf, 16, 14, 28, Theme::Gold());
 
-    UI::Text("Esc: campaign map   Space: play/pause   Left/Right: step   H: hint   F: fit   wheel: zoom   drag: pan",
-        Theme::SCREEN_W - 700, 20, 14, Theme::TextDim());
+    const char* controlsText = strEq(def.kind, "avl_single_rot") && stage == ST_CASE
+        ? "Drag the heavy-side child onto the pivot to rotate"
+        : "Esc: campaign map   Space: play/pause   Left/Right: step   H: hint   F: fit   wheel: zoom   drag: pan";
+    UI::Text(controlsText, Theme::SCREEN_W - 700, 20, 14, Theme::TextDim());
 
     char objBuf[1024];
     buildObjective(objBuf, 1024);
@@ -1827,7 +1927,11 @@ int LevelScreen::frame(float dt, LevelResult& out)
                 else wrong("Wrong delete case");
             }
     }
-    else if ((strEq(def.kind, "avl_single_rot") || strEq(def.kind, "avl_double_rot") || strEq(def.kind, "avl_predict")) && stage == ST_CASE)
+    else if (strEq(def.kind, "avl_single_rot") && stage == ST_CASE)
+    {
+        UI::Text("Drag the heavy-side child onto its pivot.", side.x + 12, cy + 5, 14, Theme::Gold());
+    }
+    else if ((strEq(def.kind, "avl_double_rot") || strEq(def.kind, "avl_predict")) && stage == ST_CASE)
     {
         const char* rotLabels[5] = { "None", "LL", "RR", "LR", "RL" };
         UI::Text("Which rotation repairs balance?", side.x + 12, cy - 2, 14, Theme::TextDim());

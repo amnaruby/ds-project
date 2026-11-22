@@ -11,7 +11,7 @@
       "id": "3.2",
       "title": "Single Rotations",
       "kind": "avl_single_rot",
-      "brief": "Walk the AVL search path to insert the key, then select which single rotation (LL or RR) repairs the imbalance.",
+      "brief": "Walk the AVL search path to insert the key. Then drag the heavy-side child onto its pivot to perform the LL or RR rotation.",
       "keys": [ 40, 25, 60, 15, 30 ],
       "key": 10
     },

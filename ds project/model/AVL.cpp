@@ -182,6 +182,92 @@ AVLNode* AVL::rebalance(AVLNode* node)
     return rebalance(node, NULL);
 }
 
+bool AVL::insertUnbalanced(int key, EventLog* events)
+{
+    AVLNode* parent = NULL;
+    AVLNode* node = root;
+    int side = -1;
+
+    while (node)
+    {
+        parent = node;
+        if (key < node->key)
+        {
+            if (events) events->add(Event::COMPARE, node->id, key, -1);
+            side = 0;
+            node = (AVLNode*)node->left;
+        }
+        else if (key > node->key)
+        {
+            if (events) events->add(Event::COMPARE, node->id, key, 1);
+            side = 1;
+            node = (AVLNode*)node->right;
+        }
+        else
+        {
+            if (events) events->add(Event::COMPARE, node->id, key, 0);
+            return false;
+        }
+    }
+
+    AVLNode* added = new AVLNode(key, nextId++);
+    added->parent = parent;
+    if (!parent)
+        root = added;
+    else if (side == 0)
+        parent->left = added;
+    else
+        parent->right = added;
+
+    nodeCount++;
+    if (events) events->add(Event::INSERT, added->id, parent ? parent->id : -1, side, 0, key);
+
+    for (AVLNode* ancestor = parent; ancestor; ancestor = (AVLNode*)ancestor->parent)
+        updateNode(ancestor, events);
+
+    return true;
+}
+
+bool AVL::rotateAt(int nodeId, bool rotateLeftDirection, EventLog* events)
+{
+    AVLNode* pivot = NULL;
+    DynArray<AVLNode*> pending;
+    if (root) pending.push_back(root);
+    for (int i = 0; i < pending.size(); i++)
+    {
+        AVLNode* current = pending[i];
+        if (current->id == nodeId)
+        {
+            pivot = current;
+            break;
+        }
+        if (current->left) pending.push_back((AVLNode*)current->left);
+        if (current->right) pending.push_back((AVLNode*)current->right);
+    }
+    if (!pivot) return false;
+
+    AVLNode* parent = (AVLNode*)pivot->parent;
+    if ((rotateLeftDirection && !pivot->right) || (!rotateLeftDirection && !pivot->left))
+        return false;
+
+    AVLNode* replacement = rotateLeftDirection
+        ? rotateLeft(pivot, Event::ROT_RR, events)
+        : rotateRight(pivot, Event::ROT_LL, events);
+
+    if (!parent)
+        root = replacement;
+    else if (parent->left == pivot)
+        parent->left = replacement;
+    else
+        parent->right = replacement;
+
+    replacement->parent = parent;
+    for (AVLNode* ancestor = parent; ancestor; ancestor = (AVLNode*)ancestor->parent)
+        updateNode(ancestor, events);
+
+    return true;
+}
+
 AVLNode* AVL::insertRec(AVLNode* node, AVLNode* parent, int side, int key, bool& inserted, EventLog* events)
 {
     if (!node)
