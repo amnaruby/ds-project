@@ -81,6 +81,7 @@ void ScreenManager::init()
 	levels.loadAll();
 	board.load(levels.dataPath("data/leaderboard.txt"));
     menu.loadBackground();
+    campaign.loadBackground();
 	InitAudioDevice();
 	audioDeviceReady = IsAudioDeviceReady();
 	if (audioDeviceReady)
@@ -107,6 +108,7 @@ void ScreenManager::init()
 void ScreenManager::shutdown()
 {
     menu.unloadBackground();
+    campaign.unloadBackground();
 	if (musicLoaded)
 	{
 		StopMusicStream(backgroundMusic);
