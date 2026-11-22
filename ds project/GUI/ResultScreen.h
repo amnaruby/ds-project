@@ -1,10 +1,12 @@
 #ifndef RESULTSCREEN_H
 #define RESULTSCREEN_H
+#include "raylib.h"
 
 #include <string>
 
 struct LevelResult
 {
+
     bool success;
     int levelIndex;
     std::string levelId;
@@ -23,10 +25,18 @@ struct LevelResult
 
 class ResultScreen
 {
+private:
+    static bool backgroundAttempted;
+    static Texture2D loseBackground;
+    static bool backgroundLoaded;
+
 public:
     static constexpr int RETRY = 0;
     static constexpr int NEXT = 1;
     static constexpr int MAP = 2;
+
+    static void loadBackground();
+    static void unloadBackground();
 
     int frame(const LevelResult& r);
 };

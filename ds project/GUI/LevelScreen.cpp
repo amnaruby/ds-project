@@ -125,6 +125,7 @@ void LevelScreen::unloadBackground()
 }
 
 
+
 void LevelScreen::loadLevelBackground()
 {
     std::string requestedLevel;
@@ -132,7 +133,11 @@ void LevelScreen::loadLevelBackground()
     if (def.id == "1.1" || def.id == "1.2" || def.id == "1.3" ||
         def.id == "1.4" || def.id == "1.5" ||
         def.id == "2.1" || def.id == "2.2" || def.id == "2.3" ||
-        def.id == "2.4" || def.id == "2.5")
+        def.id == "2.4" || def.id == "2.5" ||
+        def.id == "3.1" || def.id == "3.2" || def.id == "3.3" ||
+        def.id == "3.4" || def.id == "3.5" ||
+        def.id == "4.1" || def.id == "4.2" || def.id == "4.3" ||
+        def.id == "4.4" || def.id == "4.5")
     {
         requestedLevel = def.id;
     }
@@ -145,10 +150,7 @@ void LevelScreen::loadLevelBackground()
     if (requestedLevel.empty())
         return;
 
-    // Level 1 images are PNG; Level 2 images are JPG.
-    std::string extension = ".png";
-
-    const std::string filename = requestedLevel + extension;
+    std::string filename = requestedLevel + ".png";
     const std::string assetPath = "data/images/level-backgrounds/" + filename;
 
     std::string path = LevelManager::FindData(assetPath);
@@ -177,6 +179,7 @@ void LevelScreen::loadLevelBackground()
     if (levelBackgroundLoaded)
         loadedBackgroundLevel = requestedLevel;
 }
+
 
 
 void LevelScreen::drawLevelBackground(Rectangle treeArea) const
@@ -1771,6 +1774,8 @@ void LevelScreen::buildTooltip(int id, char* out, int maxLen) const
 
 int LevelScreen::frame(float dt, LevelResult& out)
 {
+
+
     int next = Scr::NONE;
     Rectangle canvas = Theme::Canvas();
     Rectangle side = Theme::SidePanel();
@@ -1861,13 +1866,14 @@ int LevelScreen::frame(float dt, LevelResult& out)
     if (IsKeyPressed(KEY_ESCAPE)) next = Scr::CAMPAIGN;
 
     DrawRectangleRec(canvas, Color{ 10, 8, 20, 255 });
+    drawLevelBackground(treeArea);
+
     if (useHeap)
     {
         heapView.draw(treeArea, anim);
     }
     else
     {
-        drawLevelBackground(treeArea);
         rend.sync(dt, activeTreeArea, layout, NULL, &anim);
 
         anim.computeStates(rootNode(), states);

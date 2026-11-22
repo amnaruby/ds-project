@@ -2,8 +2,33 @@
 #include "Theme.h"
 #include "UIWidgets.h"
 
+
+Texture2D ResultScreen::loseBackground = {};
+bool ResultScreen::backgroundLoaded = false;
+bool ResultScreen::backgroundAttempted = false;
+
 int ResultScreen::frame(const LevelResult& r)
 {
+    if (!r.success)
+    {
+        loadBackground();
+
+        if (backgroundLoaded)
+        {
+            DrawTexturePro(
+                loseBackground,
+                Rectangle{ 0, 0, (float)loseBackground.width, (float)loseBackground.height },
+                Rectangle{ 0, 0, (float)Theme::SCREEN_W, (float)Theme::SCREEN_H },
+                Vector2{ 0, 0 },
+                0.0f,
+                WHITE
+            );
+
+            DrawRectangle(0, 0, Theme::SCREEN_W, Theme::SCREEN_H,
+                Color{ 0, 0, 0, 110 });
+        }
+    }
+
     int result = -1;
     float cx = Theme::SCREEN_W / 2.0f;
 
@@ -34,4 +59,54 @@ int ResultScreen::frame(const LevelResult& r)
     if (UI::Button(Rectangle{ cx - 100, y, 200, 50 }, "Campaign map", true, false, 22)) result = MAP;
     if (UI::Button(Rectangle{ cx + 130, y, 200, 50 }, "Next level", r.success && r.hasNext, false, 22)) result = NEXT;
     return result;
+}
+
+
+void ResultScreen::loadBackground()
+{
+    if (backgroundAttempted)
+        return;
+
+    backgroundAttempted = true;
+
+    const std::string assetPath = "data/images/lose-background.png";
+
+    std::string path;
+
+    const char* prefixes[] = {
+        "",
+        "ds project/",
+        "../ds project/",
+        "../../ds project/",
+        "../../../ds project/"
+    };
+
+    for (int i = 0; i < 5; i++)
+    {
+        std::string candidatePath = std::string(prefixes[i]) + assetPath;
+
+        if (FileExists(candidatePath.c_str()))
+        {
+            path = candidatePath;
+            break;
+        }
+    }
+
+    if (path.empty())
+        return;
+
+    loseBackground = LoadTexture(path.c_str());
+    backgroundLoaded = loseBackground.id > 0;
+}
+
+void ResultScreen::unloadBackground()
+{
+    if (backgroundLoaded)
+    {
+        UnloadTexture(loseBackground);
+        loseBackground = {};
+        backgroundLoaded = false;
+    }
+
+    backgroundAttempted = false;
 }
