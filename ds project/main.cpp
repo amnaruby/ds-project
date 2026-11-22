@@ -1,18 +1,16 @@
-                                                                           
-                                                       
-                                                                           
-                                                                                                  
-                                                                           
 #include <cstring>
 #include "raylib.h"
 #include "gui/ScreenManager.h"
 #include "gui/Theme.h"
 #include "tests/TestStats.h"
 
-                                                                                   
-                                                                                         
-void runBinaryTreeTests(TestStats& t);                              
-void runBSTTests(TestStats& t);                              
+
+
+void runBinaryTreeTests(TestStats& t);
+void runBSTTests(TestStats& t);
+void runAVLTests(TestStats& t);
+void runMaxHeapTests(TestStats& t);
+void runBenchmarks();
 
 static int runTests()
 {
@@ -21,6 +19,8 @@ static int runTests()
     runEventLogTests(t);
     runBinaryTreeTests(t);
     runBSTTests(t);
+    runAVLTests(t);
+    runMaxHeapTests(t);
     t.report();
     return t.failed == 0 ? 0 : 1;
 }
@@ -29,9 +29,14 @@ int main(int argc, char** argv)
 {
     if (argc > 1 && std::strcmp(argv[1], "--test") == 0)
         return runTests();
+    if (argc > 1 && std::strcmp(argv[1], "--benchmark") == 0)
+    {
+        runBenchmarks();
+        return 0;
+    }
 
     InitWindow(Theme::SCREEN_W, Theme::SCREEN_H, "Vault Heist: The Living Vault");
-    SetExitKey(KEY_NULL);                                                           
+    SetExitKey(KEY_NULL);
     SetTargetFPS(60);
 
     ScreenManager screens;

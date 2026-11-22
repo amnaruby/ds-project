@@ -693,14 +693,7 @@ int Sandbox::frame(float dt)
     y += ((opCount + 1) / 2) * 36.0f;
 
     float bx = side.x + 10;
-    if (mode == M_BINARY)
-    {
-        if (UI::Button(Rectangle{ bx, y, 172, 32 }, iterative ? "Traversal: iterative" : "Traversal: recursive", true, false, 14))
-        {
-            iterative = !iterative;
-        }
-        bx += 180;
-    }
+
     if (UI::Button(Rectangle{ bx, y, 82, 32 }, "Random", true, false, 16)) randomFill();
     if (UI::Button(Rectangle{ bx + 90, y, 82, 32 }, "Clear", true, false, 16)) clearAll();
     y += 42;
