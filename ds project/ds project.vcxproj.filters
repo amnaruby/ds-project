@@ -242,6 +242,21 @@
     <None Include="data\images\campaign.png">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="data\images\level-backgrounds\1.1.png">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="data\images\level-backgrounds\1.2.png">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="data\images\level-backgrounds\1.3.png">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="data\images\level-backgrounds\1.4.png">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="data\images\level-backgrounds\1.5.png">
+      <Filter>Resource Files</Filter>
+    </None>
     <None Include="data\audio\background.mp3">
       <Filter>Resource Files</Filter>
     </None>

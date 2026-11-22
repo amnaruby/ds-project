@@ -138,12 +138,15 @@ void LevelScreen::loadLevelBackground()
     if (requestedLevel.empty())
         return;
 
-    const std::string filename = requestedLevel + ".jpg";
-    std::string path = LevelManager::FindData(
-        "data/level-backgrounds/" + filename);
-    if (path.empty())
-        path = LevelManager::FindData(
-            "data/images/level-backgrounds/" + filename);
+    const std::string filename = requestedLevel + ".png";
+    const std::string assetPath = "data/images/level-backgrounds/" + filename;
+    std::string path = LevelManager::FindData(assetPath);
+    const char* prefixes[] = { "ds project/", "../ds project/", "../../ds project/", "../../../ds project/" };
+    for (int prefixIndex = 0; path.empty() && prefixIndex < 4; prefixIndex++)
+    {
+        std::string candidatePath = std::string(prefixes[prefixIndex]) + assetPath;
+        if (FileExists(candidatePath.c_str())) path = candidatePath;
+    }
     if (path.empty())
         return;
 
