@@ -23,7 +23,7 @@ static std::string findMenuAsset(const char* relativePath)
 
 MainMenu::MainMenu()
     : background{}, selector{}, backgroundLoaded(false), selectorLoaded(false),
-      keyboardSelectionActive(false), selectedOption(0) {}
+      selectedOption(0) {}
 
 void MainMenu::loadBackground()
 {
@@ -82,20 +82,6 @@ int MainMenu::frame()
     float cx = Theme::SCREEN_W / 2.0f;
     drawBackground(0.48f);
 
-    Vector2 mouseDelta = GetMouseDelta();
-    if (mouseDelta.x != 0.0f || mouseDelta.y != 0.0f || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-        keyboardSelectionActive = false;
-    if (IsKeyPressed(KEY_DOWN))
-    {
-        selectedOption = (selectedOption + 1) % 6;
-        keyboardSelectionActive = true;
-    }
-    if (IsKeyPressed(KEY_UP))
-    {
-        selectedOption = (selectedOption + 5) % 6;
-        keyboardSelectionActive = true;
-    }
-
     const char* names[6] = { "Campaign", "Endless Mode", "Sandbox", "Leaderboard", "Settings", "Quit" };
     int targets[6] = { Scr::CAMPAIGN, Scr::ENDLESS, Scr::SANDBOX, Scr::LEADERBOARD, Scr::SETTINGS, Scr::QUIT };
 
@@ -103,7 +89,7 @@ int MainMenu::frame()
     for (int i = 0; i < 6; i++)
     {
         Rectangle r{ cx - 160, 220.0f + i * 70.0f, 320, 54 };
-        if (!keyboardSelectionActive && UI::Hover(r)) selectedOption = i;
+        if (UI::Hover(r)) selectedOption = i;
         if (UI::Button(r, names[i], true, false, 24, 0.72f, false))
         {
             selectedOption = i;
@@ -122,9 +108,7 @@ int MainMenu::frame()
             Rectangle{ cx - 215.0f, y, 42.0f, 30.0f }, Vector2{ 0, 0 }, 0.0f, WHITE);
     }
 
-    if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) result = targets[selectedOption];
-
-    UI::TextCentered("Mouse: hover and click   |   Up/Down: select   |   Enter: open",
+    UI::TextCentered("Mouse: hover and click",
         Rectangle{ 0, (float)Theme::SCREEN_H - 36, (float)Theme::SCREEN_W, 24 }, 16, Theme::TextDim());
     return result;
 }

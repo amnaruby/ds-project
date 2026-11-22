@@ -1,6 +1,7 @@
 #include "HUD.h"
 #include "Theme.h"
 #include "UIWidgets.h"
+#include <algorithm>
 
 void HUD::drawAlarm(Rectangle r, int alarm, int capacity)
 {
@@ -28,7 +29,7 @@ void HUD::drawAlarm(Rectangle r, int alarm, int capacity)
 }
 
 void HUD::draw(Rectangle r, const ScoreSystem& score, const std::string& levelTitle,
-               const std::string& objective)
+               const std::string& objective, float& objectiveScroll)
 {
     UI::Panel(r);
     UI::Text(levelTitle, r.x + 10, r.y + 8, 20, Theme::Gold());
@@ -39,5 +40,29 @@ void HUD::draw(Rectangle r, const ScoreSystem& score, const std::string& levelTi
         " (optimal " + UI::Num(score.getOptimal()) + ")   Penalties " + UI::Num(score.getPenaltyCount());
     UI::Text(line, r.x + 10, r.y + 68, 14, Theme::Text());
 
-    UI::WrappedText(objective, Rectangle{ r.x + 10, r.y + 92, r.width - 20, r.height - 96 }, 15, Theme::TextDim());
+    Rectangle objectiveArea{ r.x + 10, r.y + 92, r.width - 30, r.height - 96 };
+    float measuredBottom = UI::WrappedText(objective, objectiveArea, 15, Theme::Alpha(Theme::TextDim(), 0.0f));
+    float contentHeight = measuredBottom - objectiveArea.y;
+    float maxScroll = std::max(0.0f, contentHeight - objectiveArea.height);
+    if (maxScroll > 0.0f && CheckCollisionPointRec(GetMousePosition(), objectiveArea))
+        objectiveScroll -= GetMouseWheelMove() * 32.0f;
+    objectiveScroll = std::max(0.0f, std::min(objectiveScroll, maxScroll));
+
+    BeginScissorMode((int)objectiveArea.x, (int)objectiveArea.y,
+        (int)objectiveArea.width, (int)objectiveArea.height);
+    UI::WrappedText(objective,
+        Rectangle{ objectiveArea.x, objectiveArea.y - objectiveScroll, objectiveArea.width, objectiveArea.height },
+        15, Theme::TextDim());
+    EndScissorMode();
+
+    if (maxScroll > 0.0f)
+    {
+        Rectangle track{ r.x + r.width - 10, objectiveArea.y, 4, objectiveArea.height };
+        DrawRectangleRounded(track, 0.8f, 4, Theme::Alpha(Theme::PanelEdge(), 0.55f));
+        float thumbHeight = std::max(20.0f, track.height * track.height / contentHeight);
+        float thumbTravel = track.height - thumbHeight;
+        float thumbY = track.y + (maxScroll > 0.0f ? objectiveScroll / maxScroll : 0.0f) * thumbTravel;
+        DrawRectangleRounded(Rectangle{ track.x, thumbY, track.width, thumbHeight },
+            0.8f, 4, Theme::TextDim());
+    }
 }

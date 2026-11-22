@@ -9,7 +9,7 @@ class HUD
 {
 public:
     static void draw(Rectangle r, const ScoreSystem& score, const std::string& levelTitle,
-                     const std::string& objective);
+                     const std::string& objective, float& objectiveScroll);
     static void drawAlarm(Rectangle r, int alarm, int capacity);
 };
 
