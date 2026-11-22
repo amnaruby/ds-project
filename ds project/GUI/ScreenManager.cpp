@@ -109,6 +109,7 @@ void ScreenManager::shutdown()
 {
     menu.unloadBackground();
     campaign.unloadBackground();
+    level.unloadBackground();
 	if (musicLoaded)
 	{
 		StopMusicStream(backgroundMusic);

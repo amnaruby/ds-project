@@ -41,6 +41,9 @@ private:
 
     int treeMode;
     bool useHeap;
+    Texture2D levelBackground;
+    bool levelBackgroundLoaded;
+    std::string loadedBackgroundLevel;
 
     ScoreSystem score;
     LayoutEngine layout;
@@ -116,6 +119,8 @@ private:
     void pruneEmptySlots(TreeNode* node);
     void tryPlaceReconToken(int tokenIdx, int slotId);
     void drawReconTray(Rectangle treeArea);
+    void loadLevelBackground();
+    void drawLevelBackground(Rectangle treeArea) const;
     void markSubtreeState(TreeNode* node, int state);
     void onRangeNodeClick(int id);
     void doAvlInsertWithAnim(bool winAfter);
@@ -134,6 +139,7 @@ private:
 
 public:
     LevelScreen();
+    void unloadBackground();
 
     void start(const LevelDef& level, int index, bool nextExists, Settings* s);
 
