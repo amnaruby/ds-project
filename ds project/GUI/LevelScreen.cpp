@@ -124,37 +124,60 @@ void LevelScreen::unloadBackground()
     loadedBackgroundLevel.clear();
 }
 
+
 void LevelScreen::loadLevelBackground()
 {
     std::string requestedLevel;
+
     if (def.id == "1.1" || def.id == "1.2" || def.id == "1.3" ||
-        def.id == "1.4" || def.id == "1.5")
+        def.id == "1.4" || def.id == "1.5" ||
+        def.id == "2.1" || def.id == "2.2" || def.id == "2.3" ||
+        def.id == "2.4" || def.id == "2.5")
+    {
         requestedLevel = def.id;
+    }
 
     if (requestedLevel == loadedBackgroundLevel && levelBackgroundLoaded)
         return;
 
     unloadBackground();
+
     if (requestedLevel.empty())
         return;
 
-    const std::string filename = requestedLevel + ".png";
+    // Level 1 images are PNG; Level 2 images are JPG.
+    std::string extension = ".png";
+
+    const std::string filename = requestedLevel + extension;
     const std::string assetPath = "data/images/level-backgrounds/" + filename;
+
     std::string path = LevelManager::FindData(assetPath);
-    const char* prefixes[] = { "ds project/", "../ds project/", "../../ds project/", "../../../ds project/" };
+
+    const char* prefixes[] = {
+        "ds project/",
+        "../ds project/",
+        "../../ds project/",
+        "../../../ds project/"
+    };
+
     for (int prefixIndex = 0; path.empty() && prefixIndex < 4; prefixIndex++)
     {
         std::string candidatePath = std::string(prefixes[prefixIndex]) + assetPath;
-        if (FileExists(candidatePath.c_str())) path = candidatePath;
+
+        if (FileExists(candidatePath.c_str()))
+            path = candidatePath;
     }
+
     if (path.empty())
         return;
 
     levelBackground = LoadTexture(path.c_str());
     levelBackgroundLoaded = levelBackground.id > 0;
+
     if (levelBackgroundLoaded)
         loadedBackgroundLevel = requestedLevel;
 }
+
 
 void LevelScreen::drawLevelBackground(Rectangle treeArea) const
 {
