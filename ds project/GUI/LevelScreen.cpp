@@ -104,6 +104,7 @@ static TreeNode* findByValue(TreeNode* n, int v)
 
 LevelScreen::LevelScreen()
     : levelIndex(0), hasNext(false), settings(NULL), treeMode(0), useHeap(false),
+    levelBackground{}, levelBackgroundLoaded(false), loadedBackgroundLevel(),
     stage(ST_MAIN), round(0), pos(0), currentId(-1), selectedId(-1), idA(-1), idB(-1),
     lcaId(-1), labelled(0), targetCount(0), expectedRotType(0), pendingWinAfterAnim(false),
     reconSelected(-1), reconDragging(-1), reconNextId(2), reconShowPost(false),
@@ -112,6 +113,79 @@ LevelScreen::LevelScreen()
     messageColor(WHITE), messageTimer(0), finished(false), finishSuccess(false), endTimer(0), objectiveScroll(0)
 {
     message[0] = '\0';
+}
+
+void LevelScreen::unloadBackground()
+{
+    if (levelBackgroundLoaded)
+        UnloadTexture(levelBackground);
+    levelBackground = Texture2D{};
+    levelBackgroundLoaded = false;
+    loadedBackgroundLevel.clear();
+}
+
+void LevelScreen::loadLevelBackground()
+{
+    std::string requestedLevel;
+    if (def.id == "1.1" || def.id == "1.2" || def.id == "1.3" ||
+        def.id == "1.4" || def.id == "1.5")
+        requestedLevel = def.id;
+
+    if (requestedLevel == loadedBackgroundLevel && levelBackgroundLoaded)
+        return;
+
+    unloadBackground();
+    if (requestedLevel.empty())
+        return;
+
+    const std::string filename = requestedLevel + ".jpg";
+    std::string path = LevelManager::FindData(
+        "data/level-backgrounds/" + filename);
+    if (path.empty())
+        path = LevelManager::FindData(
+            "data/images/level-backgrounds/" + filename);
+    if (path.empty())
+        return;
+
+    levelBackground = LoadTexture(path.c_str());
+    levelBackgroundLoaded = levelBackground.id > 0;
+    if (levelBackgroundLoaded)
+        loadedBackgroundLevel = requestedLevel;
+}
+
+void LevelScreen::drawLevelBackground(Rectangle treeArea) const
+{
+    if (!levelBackgroundLoaded || levelBackground.width <= 0 || levelBackground.height <= 0)
+        return;
+
+    Rectangle source{ 0.0f, 0.0f, (float)levelBackground.width, (float)levelBackground.height };
+    // The 1.1 artwork includes a title strip; crop it so only the room art appears in play.
+    if (loadedBackgroundLevel == "1.1")
+    {
+        float headerCrop = (float)levelBackground.height * 0.135f;
+        source.y = headerCrop;
+        source.height -= headerCrop;
+    }
+
+    // Fill the tree canvas without distorting the supplied artwork.
+    float sourceAspect = source.width / source.height;
+    float targetAspect = treeArea.width / treeArea.height;
+    if (sourceAspect > targetAspect)
+    {
+        float width = source.height * targetAspect;
+        source.x += (source.width - width) * 0.5f;
+        source.width = width;
+    }
+    else if (sourceAspect < targetAspect)
+    {
+        float height = source.width / targetAspect;
+        source.y += (source.height - height) * 0.5f;
+        source.height = height;
+    }
+
+    DrawTexturePro(levelBackground, source, treeArea, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
+    // A consistent dim layer keeps labels and edges readable on both bright and dark scenes.
+    DrawRectangleRec(treeArea, Color{ 8, 8, 12, 158 });
 }
 
 TreeNode* LevelScreen::rootNode() const
@@ -245,6 +319,7 @@ void LevelScreen::loadRound()
 void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Settings* s)
 {
     def = level;
+    loadLevelBackground();
     levelIndex = index;
     hasNext = nextExists;
     settings = s;
@@ -1680,6 +1755,7 @@ int LevelScreen::frame(float dt, LevelResult& out)
     }
     else
     {
+        drawLevelBackground(treeArea);
         rend.sync(dt, activeTreeArea, layout, NULL, &anim);
 
         anim.computeStates(rootNode(), states);

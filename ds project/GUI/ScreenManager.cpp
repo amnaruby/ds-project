@@ -109,17 +109,18 @@ void ScreenManager::shutdown()
 {
     menu.unloadBackground();
     campaign.unloadBackground();
-    if (musicLoaded)
-    {
-        StopMusicStream(backgroundMusic);
-        UnloadMusicStream(backgroundMusic);
-        musicLoaded = false;
-    }
-    if (audioDeviceReady)
-    {
-        CloseAudioDevice();
-        audioDeviceReady = false;
-    }
+    level.unloadBackground();
+	if (musicLoaded)
+	{
+		StopMusicStream(backgroundMusic);
+		UnloadMusicStream(backgroundMusic);
+		musicLoaded = false;
+	}
+	if (audioDeviceReady)
+	{
+		CloseAudioDevice();
+		audioDeviceReady = false;
+	}
 }
 
 void ScreenManager::startLevel(int index)
