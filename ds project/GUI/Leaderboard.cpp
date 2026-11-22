@@ -1,6 +1,9 @@
 #include "Leaderboard.h"
 #include <fstream>
+#include <iostream>
 #include <sstream>
+
+using namespace std;
 
 void Leaderboard::load(const std::string& filePath)
 {
@@ -33,7 +36,7 @@ void Leaderboard::save() const
     if (!out.is_open()) return;
     for (int scoreIndex = 0; scoreIndex < scores.size(); scoreIndex++)
     {
-        out << scores[scoreIndex] << " " << names[scoreIndex] << std::endl;
+        out << scores[scoreIndex] << " " << names[scoreIndex] << endl;
     }
 }
 

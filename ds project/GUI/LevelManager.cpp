@@ -1,6 +1,9 @@
 #include "LevelManager.h"
 #include "JsonLoader.h"
 #include <fstream>
+#include <iostream>
+
+using namespace std;
 
 LevelManager::LevelManager() {}
 
@@ -125,7 +128,7 @@ void LevelManager::saveProgress() const
     if (!out.is_open()) return;
     out << "stars";
     for (int i = 0; i < stars.size(); i++) out << " " << stars[i];
-    out << std::endl;
+    out << endl;
 }
 
 void LevelManager::loadProgress()
