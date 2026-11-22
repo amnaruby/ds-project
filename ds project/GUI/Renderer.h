@@ -47,7 +47,7 @@ public:
 
                                                                                            
     void drawTree(Rectangle canvas, const LayoutEngine& layout, const AnimationController* anim,
-                  const DynArray<int>& states, const DynArray<int>* notes, bool showTags, int hoverId);
+                  const DynArray<int>& states, const DynArray<int>* notes, int hoverId);
 
                                              
     int nodeAt(Vector2 mouse, Rectangle canvas, const LayoutEngine& layout) const;

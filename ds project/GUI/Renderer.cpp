@@ -36,7 +36,7 @@ const char* Renderer::TagFor(int state)
     case AnimationController::ST_ALERT:    return "wrong!";
     case AnimationController::ST_SWAP:     return "swap";
     case AnimationController::ST_TARGET:   return "target";
-    case AnimationController::ST_CORRECT:  return "ok";
+    case AnimationController::ST_CORRECT:  return "visited";
     case AnimationController::ST_SELECTED: return "picked";
     }
     return "";
@@ -195,7 +195,7 @@ int Renderer::nodeAt(Vector2 mouse, Rectangle canvas, const LayoutEngine& layout
 }
 
 void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const AnimationController* anim,
-    const DynArray<int>& states, const DynArray<int>* notes, bool showTags, int hoverId)
+    const DynArray<int>& states, const DynArray<int>* notes, int hoverId)
 {
     BeginScissorMode((int)canvas.x, (int)canvas.y, (int)canvas.width, (int)canvas.height);
 
@@ -242,7 +242,7 @@ void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const Anim
             std::string label = std::to_string(shown);
             int fs = (int)(18 * zoom * d.scale);
             if (fs >= 8) UI::TextCentered(label, Rectangle{ s.x - rr, s.y - rr, rr * 2, rr * 2 }, fs, Theme::Alpha(Theme::Text(), d.alpha));
-            if (showTags && zoom > 0.5f)
+            if (zoom > 0.5f)
                 UI::TextCentered("removed", Rectangle{ s.x - 40, s.y + rr + 2, 80, 14 }, (int)(11 * zoom) < 9 ? 9 : (int)(11 * zoom), Theme::Alpha(Theme::Red(), d.alpha));
             continue;
         }
@@ -283,7 +283,7 @@ void Renderer::drawTree(Rectangle canvas, const LayoutEngine& layout, const Anim
             UI::TextCentered(shown < 0 ? "+" : std::to_string(shown), Rectangle{ s.x - rr, s.y - rr, rr * 2, rr * 2 }, fs, tc);
         }
 
-        if (showTags && st != AnimationController::ST_NONE && zoom > 0.5f)
+        if (st != AnimationController::ST_NONE && zoom > 0.5f)
         {
             int ts = (int)(11 * zoom);
             if (ts < 9) ts = 9;

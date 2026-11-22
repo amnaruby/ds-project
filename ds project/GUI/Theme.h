@@ -72,10 +72,9 @@ struct Theme
 struct Settings
 {
     float animSpeed;              
-    bool showTags;                                                      
     float textScale;                                           
 
-    Settings() : animSpeed(1.0f), showTags(true), textScale(1.4f) {}
+    Settings() : animSpeed(1.0f), textScale(1.4f) {}
 };
 
 #endif
