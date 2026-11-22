@@ -93,6 +93,7 @@ private:
     bool finished;
     bool finishSuccess;
     float endTimer;
+    float objectiveScroll;
 
     TreeNode* rootNode() const;
     void say(const char* text, Color c);

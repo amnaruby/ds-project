@@ -109,7 +109,7 @@ LevelScreen::LevelScreen()
     reconSelected(-1), reconDragging(-1), reconNextId(2), reconShowPost(false),
     mirrorAnimIdx(0), rangeTotalMatches(0), rangeFoundMatches(0), rangeRemainingFrontier(0),
     workActive(0), swapPickA(-1), hintId(-1), hintTimer(0), flashId(-1), flashTimer(0),
-    messageColor(WHITE), messageTimer(0), finished(false), finishSuccess(false), endTimer(0)
+    messageColor(WHITE), messageTimer(0), finished(false), finishSuccess(false), endTimer(0), objectiveScroll(0)
 {
     message[0] = '\0';
 }
@@ -248,6 +248,7 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
     levelIndex = index;
     hasNext = nextExists;
     settings = s;
+    objectiveScroll = 0.0f;
 
     bt.clear();
     targetBt.clear();
@@ -1724,7 +1725,7 @@ int LevelScreen::frame(float dt, LevelResult& out)
     buildObjective(objBuf, 1024);
 
     Rectangle hud{ side.x + 6, side.y + 6, side.width - 12, 232 };
-    HUD::draw(hud, score, "Alarm & objective", objBuf);
+    HUD::draw(hud, score, "Alarm & objective", objBuf, objectiveScroll);
 
     float cy = hud.y + hud.height + 8;
     bool needsInput = ((strEq(def.kind, "height") || strEq(def.kind, "avl_bf")) &&

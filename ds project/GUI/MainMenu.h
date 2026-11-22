@@ -10,7 +10,6 @@ private:
     Texture2D selector;
     bool backgroundLoaded;
     bool selectorLoaded;
-    bool keyboardSelectionActive;
     int selectedOption;
 
 public:
