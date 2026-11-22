@@ -131,14 +131,15 @@ void UI::TextCentered(const std::string& t, Rectangle r, int size, Color c)
     drawStr(t.c_str(), (int)(r.x + (r.width - w) / 2), (int)(r.y + (r.height - p) / 2), p, c);
 }
 
-bool UI::Button(Rectangle r, const char* label, bool enabled, bool selected, int fontSize)
+bool UI::Button(Rectangle r, const char* label, bool enabled, bool selected, int fontSize, float roundness, bool drawBorder)
 {
     bool hot = enabled && Hover(r);
     Color fill = !enabled ? Theme::Alpha(Theme::Button(), 0.5f)
         : selected ? Theme::Mix(Theme::ButtonHot(), Theme::Gold(), 0.35f)
         : hot ? Theme::ButtonHot() : Theme::Button();
-    DrawRectangleRounded(r, 0.25f, 6, fill);
-    DrawRectangleLinesEx(r, selected ? 2.0f : 1.0f, selected ? Theme::Gold() : Theme::PanelEdge());
+    DrawRectangleRounded(r, roundness, 6, fill);
+    if (drawBorder)
+        DrawRectangleLinesEx(r, selected ? 2.0f : 1.0f, selected ? Theme::Gold() : Theme::PanelEdge());
     UI::TextCentered(label, r, fontSize, enabled ? Theme::Text() : Theme::TextDim());
     return enabled && hot && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }

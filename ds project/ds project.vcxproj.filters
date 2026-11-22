@@ -11,7 +11,7 @@
     </Filter>
     <Filter Include="Resource Files">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mp3;mfcribbon-ms</Extensions>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -231,6 +231,15 @@
       <Filter>Resource Files</Filter>
     </None>
     <None Include="data\fonts\OFL.txt">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="data\images\bg.png">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="data\images\arrow.png">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="data\audio\background.mp3">
       <Filter>Resource Files</Filter>
     </None>
   </ItemGroup>

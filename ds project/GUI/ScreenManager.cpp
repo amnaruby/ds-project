@@ -68,6 +68,10 @@ ScreenManager::ScreenManager()
 {
 	current = Scr::MENU;
 	quitRequested = false;
+	backgroundMusic = Music{};
+	audioDeviceReady = false;
+	musicLoaded = false;
+	musicEnabled = false;
 }
 
 void ScreenManager::init()
@@ -76,6 +80,44 @@ void ScreenManager::init()
 	UI::SetTextScale(settings.textScale);
 	levels.loadAll();
 	board.load(levels.dataPath("data/leaderboard.txt"));
+    menu.loadBackground();
+	InitAudioDevice();
+	audioDeviceReady = IsAudioDeviceReady();
+	if (audioDeviceReady)
+	{
+		std::string musicPath = LevelManager::FindData("data/audio/background.mp3");
+		const char* prefixes[] = { "ds project/", "../ds project/", "../../ds project/", "../../../ds project/" };
+		for (int i = 0; musicPath.empty() && i < 4; i++)
+		{
+			std::string candidate = std::string(prefixes[i]) + "data/audio/background.mp3";
+			if (FileExists(candidate.c_str())) musicPath = candidate;
+		}
+		if (!musicPath.empty())
+		{
+			backgroundMusic = LoadMusicStream(musicPath.c_str());
+			musicLoaded = true;
+			backgroundMusic.looping = true;
+			SetMusicVolume(backgroundMusic, 0.45f);
+			PlayMusicStream(backgroundMusic);
+			musicEnabled = true;
+		}
+	}
+}
+
+void ScreenManager::shutdown()
+{
+    menu.unloadBackground();
+	if (musicLoaded)
+	{
+		StopMusicStream(backgroundMusic);
+		UnloadMusicStream(backgroundMusic);
+		musicLoaded = false;
+	}
+	if (audioDeviceReady)
+	{
+		CloseAudioDevice();
+		audioDeviceReady = false;
+	}
 }
 
 void ScreenManager::startLevel(int index)
@@ -115,6 +157,7 @@ void ScreenManager::drawPlaceholder(const char* title, const char* text)
 int ScreenManager::drawSettings()
 {
 	int next = Scr::NONE;
+	menu.drawBackground(0.62f);
 	UI::TextCentered("SETTINGS", Rectangle{ 0, 60, (float)Theme::SCREEN_W, 50 }, 40, Theme::Gold());
 	float cx = Theme::SCREEN_W / 2.0f;
 
@@ -144,7 +187,25 @@ int ScreenManager::drawSettings()
 		UI::SetTextScale(settings.textScale);
 	}
 
-	if (UI::Button(Rectangle{ cx - 100, 370, 200, 50 }, "Back", true, false, 22) || IsKeyPressed(KEY_ESCAPE))
+	UI::Text("Background music", cx - 200, 352, 24, Theme::Text());
+	Vector2 musicCheckCenter{ cx + 165, 364 };
+	Rectangle musicCheckHitbox{ musicCheckCenter.x - 18, musicCheckCenter.y - 18, 36, 36 };
+	if (CheckCollisionPointRec(GetMousePosition(), musicCheckHitbox) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+	{
+		musicEnabled = !musicEnabled;
+		if (musicLoaded)
+		{
+			if (musicEnabled) ResumeMusicStream(backgroundMusic);
+			else PauseMusicStream(backgroundMusic);
+		}
+	}
+	bool musicCheckHovered = CheckCollisionPointRec(GetMousePosition(), musicCheckHitbox);
+	if (musicCheckHovered) DrawCircleV(musicCheckCenter, 18.0f, Theme::ButtonHot());
+	DrawCircleLines((int)musicCheckCenter.x, (int)musicCheckCenter.y, 14.0f,
+		musicCheckHovered ? Theme::Gold() : Theme::PanelEdge());
+	if (musicEnabled) DrawCircleV(musicCheckCenter, 7.0f, Theme::Gold());
+
+	if (UI::Button(Rectangle{ cx - 100, 430, 200, 50 }, "Back", true, false, 22) || IsKeyPressed(KEY_ESCAPE))
 	{
 		next = Scr::MENU;
 	}
@@ -154,6 +215,7 @@ int ScreenManager::drawSettings()
 int ScreenManager::drawLeaderboard()
 {
 	int next = Scr::NONE;
+	menu.drawBackground(0.62f);
 	UI::TextCentered("LEADERBOARD", Rectangle{ 0, 40, (float)Theme::SCREEN_W, 50 }, 40, Theme::Gold());
 	UI::TextCentered("Best local scores (saved in data/leaderboard.txt)", Rectangle{ 0, 92, (float)Theme::SCREEN_W, 24 }, 18, Theme::TextDim());
 	float cx = Theme::SCREEN_W / 2.0f;
@@ -180,6 +242,7 @@ int ScreenManager::drawLeaderboard()
 void ScreenManager::frame(float dt)
 {
 	int next = Scr::NONE;
+	if (musicLoaded && musicEnabled) UpdateMusicStream(backgroundMusic);
 
 	switch (current)
 	{

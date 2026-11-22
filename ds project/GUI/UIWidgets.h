@@ -12,7 +12,8 @@ struct UI
 
                                                        
     static bool Button(Rectangle r, const char* label, bool enabled = true,
-                       bool selected = false, int fontSize = 18);
+                       bool selected = false, int fontSize = 18, float roundness = 0.25f,
+                       bool drawBorder = true);
 
     static void Text(const std::string& t, float x, float y, int size, Color c);
     static void TextCentered(const std::string& t, Rectangle r, int size, Color c);

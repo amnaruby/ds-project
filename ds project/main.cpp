@@ -45,6 +45,7 @@ int main(int argc, char** argv)
         EndDrawing();
     }
 
+    screens.shutdown();
     CloseWindow();
     return 0;
 }
