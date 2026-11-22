@@ -7,32 +7,32 @@ LevelManager::LevelManager() {}
 std::string LevelManager::FindData(const std::string& relativePath)
 {
     const char* prefixes[5] = { "", "../", "../../", "../../../", "../../../../" };
-    for (int i = 0; i < 5; i++)
+    for (int prefixIndex = 0; prefixIndex < 5; prefixIndex++)
     {
-        std::string p = std::string(prefixes[i]) + relativePath;
-        std::ifstream f(p.c_str());
-        if (f.is_open()) return p;
+        std::string candidatePath = std::string(prefixes[prefixIndex]) + relativePath;
+        std::ifstream candidateFile(candidatePath.c_str());
+        if (candidateFile.is_open()) return candidatePath;
     }
     return "";
 }
 
 void LevelManager::addPlaceholder(int act, int number)
 {
-    LevelDef d;
-    d.act = act;
-    d.number = number;
-    d.id = std::to_string(act) + "." + std::to_string(number);
-    d.title = "Coming soon";
-    d.kind = "todo";
-    d.brief = "This level is not built yet.";
-    levels.push_back(d);
+    LevelDef placeholder;
+    placeholder.act = act;
+    placeholder.number = number;
+    placeholder.id = std::to_string(act) + "." + std::to_string(number);
+    placeholder.title = "Coming soon";
+    placeholder.kind = "todo";
+    placeholder.brief = "This level is not built yet.";
+    levels.push_back(placeholder);
 }
 
-static void readIntArray(const JsonValue* arr, DynArray<int>& out)
+static void readIntArray(const JsonValue* arrayValue, DynArray<int>& outputValues)
 {
-    if (!arr) return;
-    for (int i = 0; i < arr->count(); i++)
-        out.push_back(arr->at(i)->asInt());
+    if (!arrayValue) return;
+    for (int valueIndex = 0; valueIndex < arrayValue->count(); valueIndex++)
+        outputValues.push_back(arrayValue->at(valueIndex)->asInt());
 }
 
 void LevelManager::loadAll()
@@ -42,62 +42,63 @@ void LevelManager::loadAll()
     loadError.clear();
     prefix.clear();
 
-    std::string probe = FindData("data/levels/act1.json");
-    if (!probe.empty())
-        prefix = probe.substr(0, probe.size() - std::string("data/levels/act1.json").size());
+    std::string firstLevelPath = FindData("data/levels/act1.json");
+    if (!firstLevelPath.empty())
+        prefix = firstLevelPath.substr(0, firstLevelPath.size() - std::string("data/levels/act1.json").size());
 
-    for (int act = 1; act <= 4; act++)
+    for (int actNumber = 1; actNumber <= 4; actNumber++)
     {
-        std::string path = prefix + "data/levels/act" + std::to_string(act) + ".json";
-        std::string err;
-        JsonValue* root = JsonLoader::parseFile(path, err);
-        int before = levels.size();
+        std::string levelFilePath = prefix + "data/levels/act" + std::to_string(actNumber) + ".json";
+        std::string parseError;
+        JsonValue* levelFile = JsonLoader::parseFile(levelFilePath, parseError);
+        int previousLevelCount = levels.size();
 
-        if (!root)
+        if (!levelFile)
         {
-            loadError += "act" + std::to_string(act) + ".json: " + err + "  ";
+            loadError += "act" + std::to_string(actNumber) + ".json: " + parseError + "  ";
         }
         else
         {
-            const JsonValue* list = root->get("levels");
-            for (int i = 0; list && i < list->count(); i++)
+            const JsonValue* levelList = levelFile->get("levels");
+            for (int levelIndex = 0; levelList && levelIndex < levelList->count(); levelIndex++)
             {
-                const JsonValue* o = list->at(i);
-                LevelDef d;
-                d.act = act;
-                d.number = i + 1;
-                d.id = o->getString("id", std::to_string(act) + "." + std::to_string(i + 1));
-                d.title = o->getString("title", "Untitled");
-                d.brief = o->getString("brief", "");
-                d.kind = o->getString("kind", "todo");
-                d.outro = o->getString("outro", "");
-                d.target = o->getInt("target");
-                d.key = o->getInt("key");
-                d.valA = o->getInt("a", o->getInt("lo"));
-                d.valB = o->getInt("b", o->getInt("hi"));
-                d.capacity = o->getInt("capacity");
-                readIntArray(o->get("pre"), d.pre);
-                readIntArray(o->get("in"), d.in);
-                readIntArray(o->get("post"), d.post);
-                readIntArray(o->get("keys"), d.keys);
+                const JsonValue* levelObject = levelList->at(levelIndex);
+                LevelDef level;
+                level.act = actNumber;
+                level.number = levelIndex + 1;
+                level.id = levelObject->getString("id", std::to_string(actNumber) + "." + std::to_string(levelIndex + 1));
+                level.title = levelObject->getString("title", "Untitled");
+                level.brief = levelObject->getString("brief", "");
+                level.kind = levelObject->getString("kind", "todo");
+                level.outro = levelObject->getString("outro", "");
+                level.target = levelObject->getInt("target");
+                level.key = levelObject->getInt("key");
+                level.valA = levelObject->getInt("a", levelObject->getInt("lo"));
+                level.valB = levelObject->getInt("b", levelObject->getInt("hi"));
+                level.capacity = levelObject->getInt("capacity");
+                readIntArray(levelObject->get("pre"), level.pre);
+                readIntArray(levelObject->get("in"), level.in);
+                readIntArray(levelObject->get("post"), level.post);
+                readIntArray(levelObject->get("keys"), level.keys);
 
-                const JsonValue* ord = o->get("orders");
-                for (int k = 0; ord && k < ord->count(); k++)
+                const JsonValue* orderList = levelObject->get("orders");
+                for (int orderIndex = 0; orderList && orderIndex < orderList->count(); orderIndex++)
                 {
-                    std::string name = ord->at(k)->asString();
-                    d.orders.push_back(name == "preorder" ? 0 : name == "inorder" ? 1 : name == "postorder" ? 2 : 3);
+                    std::string orderName = orderList->at(orderIndex)->asString();
+                    level.orders.push_back(orderName == "preorder" ? 0 : orderName == "inorder" ? 1
+                        : orderName == "postorder" ? 2 : 3);
                 }
-                levels.push_back(d);
+                levels.push_back(level);
             }
-            delete root;
+            delete levelFile;
         }
 
-        int added = levels.size() - before;
-        for (int n = added + 1; n <= 5; n++)
-            addPlaceholder(act, n);
+        int addedLevelCount = levels.size() - previousLevelCount;
+        for (int levelNumber = addedLevelCount + 1; levelNumber <= 5; levelNumber++)
+            addPlaceholder(actNumber, levelNumber);
     }
 
-    for (int i = 0; i < levels.size(); i++)
+    for (int levelIndex = 0; levelIndex < levels.size(); levelIndex++)
         stars.push_back(0);
     loadProgress();
 }
@@ -124,7 +125,7 @@ void LevelManager::saveProgress() const
     if (!out.is_open()) return;
     out << "stars";
     for (int i = 0; i < stars.size(); i++) out << " " << stars[i];
-    out << "\n";
+    out << std::endl;
 }
 
 void LevelManager::loadProgress()

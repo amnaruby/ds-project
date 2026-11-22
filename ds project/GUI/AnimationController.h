@@ -5,17 +5,10 @@
 #include "../model/TreeNode.h"
 #include "../model/DynArray.h"
 
-                                                                                              
-                                                                               
-                                                            
-                                                  
-                                           
-                             
-                                                                                                
 class AnimationController
 {
 public:
-                                                                         
+
     static constexpr int ST_NONE = 0;
     static constexpr int ST_VISITED = 1;
     static constexpr int ST_CURRENT = 2;
@@ -30,9 +23,9 @@ public:
 
 private:
     EventLog log;
-    int index;                                            
+    int index;
     float timer;
-    float speed;                    
+    float speed;
     bool isPlaying;
 
     float stepSeconds() const { return 0.65f / speed; }
@@ -65,21 +58,18 @@ public:
     int  size() const { return log.size(); }
     const EventLog& getLog() const { return log; }
 
-                                                                                 
     float stepProgress() const;
 
-                                                     
     const Event* current() const;
 
     int alarmSoFar() const;
 
-                                                               
     void computeStates(TreeNode* root, DynArray<int>& states) const;
 
-    bool isRevealed(int id) const;                                                                        
-    bool isUnlinkPending(int id) const;                                                                  
-    int  displayValue(int id, int actual) const;                                                        
-    int  unlinkValue(int id, int fallback) const;                                                
+    bool isRevealed(int id) const;
+    bool isUnlinkPending(int id) const;
+    int  displayValue(int id, int actual) const;
+    int  unlinkValue(int id, int fallback) const;
 };
 
 #endif

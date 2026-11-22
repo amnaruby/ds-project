@@ -17,7 +17,6 @@ void EventLogPanel::draw(Rectangle r, const EventLog& log, int played) const
         return;
     }
 
-                                    
     int start = played - visible + 2;
     if (start > total - visible) start = total - visible;
     if (start < 0) start = 0;

@@ -7,21 +7,21 @@ void Leaderboard::load(const std::string& filePath)
     path = filePath;
     names.clear();
     scores.clear();
-    std::ifstream in(path.c_str());
-    if (!in.is_open()) return;
+    std::ifstream inputFile(path.c_str());
+    if (!inputFile.is_open()) return;
 
-    std::string line;
-    while (std::getline(in, line))
+    std::string scoreLine;
+    while (std::getline(inputFile, scoreLine))
     {
-        std::istringstream ls(line);
-        int score;
-        std::string name;
-        if (ls >> score)
+        std::istringstream lineStream(scoreLine);
+        int scoreValue;
+        std::string playerName;
+        if (lineStream >> scoreValue)
         {
-            std::getline(ls, name);
-            if (!name.empty() && name[0] == ' ') name.erase(0, 1);
-            scores.push_back(score);
-            names.push_back(name);
+            std::getline(lineStream, playerName);
+            if (!playerName.empty() && playerName[0] == ' ') playerName.erase(0, 1);
+            scores.push_back(scoreValue);
+            names.push_back(playerName);
         }
     }
 }
@@ -31,8 +31,10 @@ void Leaderboard::save() const
     if (path.empty()) return;
     std::ofstream out(path.c_str());
     if (!out.is_open()) return;
-    for (int i = 0; i < scores.size(); i++)
-        out << scores[i] << " " << names[i] << "\n";
+    for (int scoreIndex = 0; scoreIndex < scores.size(); scoreIndex++)
+    {
+        out << scores[scoreIndex] << " " << names[scoreIndex] << std::endl;
+    }
 }
 
 void Leaderboard::add(const std::string& name, int score)
@@ -40,11 +42,16 @@ void Leaderboard::add(const std::string& name, int score)
     names.push_back(name);
     scores.push_back(score);
 
-                                          
-    for (int i = scores.size() - 1; i > 0 && scores[i] > scores[i - 1]; i--)
+    for (int scoreIndex = scores.size() - 1;
+        scoreIndex > 0 && scores[scoreIndex] > scores[scoreIndex - 1]; scoreIndex--)
     {
-        int s = scores[i]; scores[i] = scores[i - 1]; scores[i - 1] = s;
-        std::string n = names[i]; names[i] = names[i - 1]; names[i - 1] = n;
+        int previousScore = scores[scoreIndex];
+        scores[scoreIndex] = scores[scoreIndex - 1];
+        scores[scoreIndex - 1] = previousScore;
+
+        std::string previousName = names[scoreIndex];
+        names[scoreIndex] = names[scoreIndex - 1];
+        names[scoreIndex - 1] = previousName;
     }
     while (scores.size() > 10)
     {

@@ -7,7 +7,7 @@ ScoreSystem::ScoreSystem()
 
 int ScoreSystem::CapacityFor(int optimalSteps)
 {
-    
+
     return (3 * optimalSteps + 1) / 2 + 2;
 }
 
@@ -39,9 +39,9 @@ int ScoreSystem::stars(bool completed) const
 {
     if (!completed || failed()) return 0;
     int s = 1;
-    if (steps * 4 <= optimal * 5 && penaltyCount <= 1) s = 2;       
+    if (steps * 4 <= optimal * 5 && penaltyCount <= 1) s = 2;
     if (steps <= optimal && penaltyCount == 0) s = 3;
-    if (hintUsed && s > 2) s = 2;                                   
+    if (hintUsed && s > 2) s = 2;
     return s;
 }
 

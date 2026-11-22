@@ -28,7 +28,6 @@ public:
     static constexpr int NEXT = 1;
     static constexpr int MAP = 2;
 
-                                      
     int frame(const LevelResult& r);
 };
 

@@ -3,11 +3,6 @@
 
 #include "../model/DynArray.h"
 
-                                                                                           
-                                                                                           
-                                                                                            
-                                                                             
-                                                                      
 class UndoManager
 {
 public:
@@ -20,7 +15,7 @@ public:
 private:
     DynArray<int> kinds;
     DynArray<int> values;
-    DynArray<int> groups;                                                                 
+    DynArray<int> groups;
     int nextGroup;
 
 public:
@@ -35,7 +30,6 @@ public:
         groups.push_back(group == 0 ? nextGroup++ : group);
     }
 
-                                                                                                       
     bool undo()
     {
         if (kinds.empty()) return false;

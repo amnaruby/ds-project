@@ -23,7 +23,7 @@ private:
     float spawnTimer;
     float survivedTime;
     float requestTimeLeft;
-    int pendingOperation;                                       
+    int pendingOperation;
     int pendingKey;
     bool gameOver;
     bool scoreSaved;

@@ -1,23 +1,21 @@
 #ifndef SCORESYSTEM_H
 #define SCORESYSTEM_H
 
-                                                                            
 class ScoreSystem
 {
 private:
-    int optimal;                                                
-    int capacity;                        
-    int steps;                                         
-    int penaltyAlarm;                               
-    int penaltyCount;                                  
-    int penaltyPoints;                                          
+    int optimal;
+    int capacity;
+    int steps;
+    int penaltyAlarm;
+    int penaltyCount;
+    int penaltyPoints;
     int bonus;
     bool hintUsed;
 
 public:
     ScoreSystem();
 
-                                                                             
     void start(int optimalSteps, int capacityOverride = 0);
 
     static int CapacityFor(int optimalSteps);
@@ -35,8 +33,8 @@ public:
     bool usedHint() const { return hintUsed; }
     bool failed() const { return alarm() >= capacity; }
 
-    int stars(bool completed) const;          
-    int score() const;                                                                     
+    int stars(bool completed) const;
+    int score() const;
 };
 
 #endif

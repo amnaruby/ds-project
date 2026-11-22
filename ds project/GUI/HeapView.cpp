@@ -47,7 +47,6 @@ void HeapView::draw(Rectangle canvas, const AnimationController& anim)
         return;
     }
 
-                                                                      
     int hiA = -1, hiB = -1, rootMax = -1, heapifyAt = -1;
     bool swapEvent = false;
     const Event* cur = anim.current();
@@ -57,12 +56,11 @@ void HeapView::draw(Rectangle canvas, const AnimationController& anim)
         else if (cur->type == Event::EXTRACT_MAX) rootMax = cur->a;
         else if (cur->type == Event::HEAPIFY_START) heapifyAt = cur->a;
     }
-    float prog = swapEvent ? anim.stepProgress() : 1.0f;                                  
+    float prog = swapEvent ? anim.stepProgress() : 1.0f;
     float ease = prog * prog * (3.0f - 2.0f * prog);
 
     BeginScissorMode((int)canvas.x, (int)canvas.y, (int)canvas.width, (int)canvas.height);
 
-                                                               
     float arrayH = 120.0f;
     Rectangle treeArea{ canvas.x, canvas.y + 24, canvas.width, canvas.height - arrayH - 24 };
     UI::Text("Heap tree view", canvas.x + 10, canvas.y + 4, 16, Theme::Gold());
@@ -82,14 +80,12 @@ void HeapView::draw(Rectangle canvas, const AnimationController& anim)
     Vector2 mouse = GetMousePosition();
     int hover = -1;
 
-                                                                                      
     auto nodePos = [&](int i) -> Vector2
     {
         const NodePos* p = layout.find(i);
         return Vector2{ ox + p->x * zoom, oy + p->y * zoom };
     };
 
-                                           
     for (int i = 1; i < active && i < n; i++)
     {
         int par = (i - 1) / 2;
@@ -106,7 +102,6 @@ void HeapView::draw(Rectangle canvas, const AnimationController& anim)
         int shownIndex = i;
         int val = values[i];
 
-                                                                                
         if (swapEvent && prog < 1.0f && (i == hiA || i == hiB))
         {
             int from = (i == hiA) ? hiB : hiA;
@@ -122,7 +117,7 @@ void HeapView::draw(Rectangle canvas, const AnimationController& anim)
         if (i == hiA || i == hiB) st = AnimationController::ST_SWAP;
         else if (i == rootMax) st = AnimationController::ST_FOUND;
         else if (i == heapifyAt) st = AnimationController::ST_CURRENT;
-        else if (i == 0) st = AnimationController::ST_TARGET;                          
+        else if (i == 0) st = AnimationController::ST_TARGET;
 
         DrawCircleV(s, r, Renderer::ColorFor(st));
         DrawCircleLines((int)s.x, (int)s.y, r, Theme::Text());
@@ -138,7 +133,6 @@ void HeapView::draw(Rectangle canvas, const AnimationController& anim)
         if (dx * dx + dy * dy <= r * r) hover = shownIndex;
     }
 
-                                                                   
     float cell = (canvas.width - 40) / (float)n;
     if (cell > 62.0f) cell = 62.0f;
     float arrW = cell * n;
@@ -146,7 +140,6 @@ void HeapView::draw(Rectangle canvas, const AnimationController& anim)
     float ay = canvas.y + canvas.height - 74.0f;
     UI::Text("Array view", canvas.x + 10, ay - 46, 16, Theme::Gold());
 
-                                                      
     if (active > 0)
     {
         DrawLine((int)ax, (int)(ay - 8), (int)(ax + cell * active), (int)(ay - 8), Theme::Green());
@@ -168,7 +161,6 @@ void HeapView::draw(Rectangle canvas, const AnimationController& anim)
             : sorted[i] ? Theme::Mix(Theme::Node(), Theme::Gold(), 0.55f)
             : inHeap ? Theme::Mix(Theme::Node(), Theme::Green(), 0.4f) : Theme::Node();
 
-                                                   
         float vx = 0;
         if (isSwap && prog < 1.0f)
         {

@@ -3,21 +3,18 @@
 
 #include "raylib.h"
 
-                                                                
-                                                                            
 struct Theme
 {
     static constexpr int SCREEN_W = 1280;
     static constexpr int SCREEN_H = 720;
-    static constexpr int TOP_H = 56;                   
-    static constexpr int RIGHT_W = 372;                       
-    static constexpr int BOTTOM_H = 48;                               
+    static constexpr int TOP_H = 56;
+    static constexpr int RIGHT_W = 372;
+    static constexpr int BOTTOM_H = 48;
 
-    static constexpr float NODE_R = 22.0f;                         
-    static constexpr float H_GAP = 50.0f;                                     
-    static constexpr float V_GAP = 78.0f;                                    
+    static constexpr float NODE_R = 22.0f;
+    static constexpr float H_GAP = 50.0f;
+    static constexpr float V_GAP = 78.0f;
 
-                                                      
     static Rectangle Canvas()
     {
         return Rectangle{ 0.0f, (float)TOP_H, (float)(SCREEN_W - RIGHT_W),
@@ -33,8 +30,6 @@ struct Theme
         return Rectangle{ 0.0f, (float)(SCREEN_H - BOTTOM_H), (float)(SCREEN_W - RIGHT_W), (float)BOTTOM_H };
     }
 
-                                                                                      
-                                                     
     static Color Bg()        { return Color{ 8, 8, 12, 255 }; }
     static Color Panel()     { return Color{ 12, 12, 16, 255 }; }
     static Color PanelEdge() { return Color{ 70, 70, 78, 255 }; }
@@ -68,11 +63,10 @@ struct Theme
     }
 };
 
-                                                              
 struct Settings
 {
-    float animSpeed;              
-    float textScale;                                           
+    float animSpeed;
+    float textScale;
 
     Settings() : animSpeed(1.0f), textScale(1.4f) {}
 };

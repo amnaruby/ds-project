@@ -4,12 +4,10 @@
 #include "raylib.h"
 #include "../model/EventLog.h"
 
-                                                                                       
-                                                                            
 class EventLogPanel
 {
 public:
-                                                                                        
+
     void draw(Rectangle r, const EventLog& log, int played) const;
 };
 

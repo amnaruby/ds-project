@@ -8,9 +8,6 @@
 #include "LayoutEngine.h"
 #include "AnimationController.h"
 
-                                                           
-                                                                                     
-                                                       
 class Renderer
 {
 private:
@@ -25,7 +22,7 @@ private:
     };
 
     DynArray<Drawn> drawn;
-    float zoom, offX, offY;                                               
+    float zoom, offX, offY;
     bool autoFit;
     bool dragging;
 
@@ -35,21 +32,17 @@ private:
 public:
     Renderer();
 
-    void reset();                                                          
+    void reset();
     void refit() { autoFit = true; }
 
-                                            
     void handleView(Rectangle canvas, const LayoutEngine& layout);
 
-                                                                                      
     void sync(float dt, Rectangle canvas, const LayoutEngine& layout,
               const LayoutEngine* previous, const AnimationController* anim);
 
-                                                                                           
     void drawTree(Rectangle canvas, const LayoutEngine& layout, const AnimationController* anim,
                   const DynArray<int>& states, const DynArray<int>* notes, int hoverId);
 
-                                             
     int nodeAt(Vector2 mouse, Rectangle canvas, const LayoutEngine& layout) const;
 
     static const char* TagFor(int state);

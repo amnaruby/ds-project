@@ -6,18 +6,15 @@
 #include "AnimationController.h"
 #include "LayoutEngine.h"
 
-                                                                  
-                                                                                           
-                                                                                       
 class HeapView
 {
 private:
     DynArray<int> startValues;
     int startActive;
 
-    DynArray<int> values;                                                        
+    DynArray<int> values;
     DynArray<bool> sorted;
-    int active;                                            
+    int active;
     LayoutEngine layout;
 
     void replay(const AnimationController& anim);
@@ -25,13 +22,11 @@ private:
 public:
     HeapView() : startActive(0), active(0) {}
 
-                                                                                 
     void setSnapshot(const DynArray<int>& arr, int activeSize);
 
     int activeSize() const { return active; }
     int arraySize() const { return values.size(); }
 
-                                                                                       
     void draw(Rectangle canvas, const AnimationController& anim);
 };
 

@@ -4,7 +4,6 @@
 #include <cstdlib>
 #include <string>
 
-                                                                              
 namespace
 {
     struct FontHolder
@@ -21,7 +20,6 @@ namespace
         return h;
     }
 
-                                                                                                          
     int px(int size)
     {
         FontHolder& h = holder();
@@ -70,7 +68,7 @@ void UI::LoadFonts()
     for (int i = 0; i < 7; i++)
     {
         if (!FileExists(candidates[i])) continue;
-        Font f = LoadFontEx(candidates[i], 64, NULL, 0);                                          
+        Font f = LoadFontEx(candidates[i], 64, NULL, 0);
         if (f.texture.id > 0)
         {
             SetTextureFilter(f.texture, TEXTURE_FILTER_BILINEAR);
@@ -126,7 +124,7 @@ void UI::Text(const std::string& t, float x, float y, int size, Color c)
 void UI::TextCentered(const std::string& t, Rectangle r, int size, Color c)
 {
     int p = px(size);
-    while (p > 8 && measureStr(t.c_str(), p) > r.width - 4) p--;                                                
+    while (p > 8 && measureStr(t.c_str(), p) > r.width - 4) p--;
     int w = measureStr(t.c_str(), p);
     drawStr(t.c_str(), (int)(r.x + (r.width - w) / 2), (int)(r.y + (r.height - p) / 2), p, c);
 }
@@ -239,7 +237,6 @@ void UI::Tooltip(Vector2 mouse, const std::string& text)
     }
 }
 
-                                                                               
 void NumberInput::setValue(int v) { text = std::to_string(v); }
 bool NumberInput::hasValue() const { return !text.empty() && text != "-"; }
 int  NumberInput::value(int fallback) const { return hasValue() ? std::atoi(text.c_str()) : fallback; }
@@ -253,7 +250,7 @@ void NumberInput::frame(Rectangle r, const char* label)
     {
         bool was = focused;
         focused = UI::Hover(r);
-        if (focused && !was) fresh = true;                                               
+        if (focused && !was) fresh = true;
     }
     keepFocus = false;
 

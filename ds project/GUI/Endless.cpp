@@ -98,8 +98,7 @@ void Endless::start()
 
 void Endless::queueOperation()
 {
-                                                                                   
-                                                                                   
+
     bool doInsert = tree.empty() || (tree.size() < 80 && nextRand(100) < 55);
     if (tree.size() >= 80) doInsert = false;
 
@@ -122,7 +121,7 @@ void Endless::queueOperation()
     else
     {
         AVLNode* victim = tree.kth(1 + nextRand(tree.size()));
-                                                                                   
+
         if (!victim)
         {
             pendingOperation = 1;
@@ -131,7 +130,6 @@ void Endless::queueOperation()
         else pendingKey = victim->key;
     }
 
-                                                                   
     requestTimeLeft = 3.0f - survivedTime * 0.025f;
     if (requestTimeLeft < 0.9f) requestTimeLeft = 0.9f;
     spawnTimer = 0.0f;

@@ -17,7 +17,6 @@ public:
     void loadBackground();
     void unloadBackground();
 
-                                                                                      
     int frame(const LevelManager& levels);
 };
 

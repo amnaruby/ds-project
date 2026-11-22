@@ -160,7 +160,7 @@ void AnimationController::computeStates(TreeNode* root, DynArray<int>& st) const
             break;
         case Event::HIGHLIGHT_SUBTREE:
             if (e.b == Event::MODE_SKIPPED)
-                markSubtree(findNode(root, e.a), st, ST_SKIPPED);  
+                markSubtree(findNode(root, e.a), st, ST_SKIPPED);
             else if (e.b == Event::MODE_RESULT)
                 setState(st, e.a, ST_RESULT);
             else
@@ -199,8 +199,8 @@ int AnimationController::displayValue(int id, int actual) const
         const Event& e = log.get(i);
         if (e.type == Event::SWAP_VALUE)
         {
-            if (e.a == id) return e.oldVal;    
-            if (e.b == id) return e.newVal;     
+            if (e.a == id) return e.oldVal;
+            if (e.b == id) return e.newVal;
         }
     }
     return actual;

@@ -12,7 +12,6 @@
 #include "ResultScreen.h"
 #include "Sandbox.h"
 
-                                                                              
 class ScreenManager
 {
 private:
@@ -42,9 +41,9 @@ private:
 
 public:
     ScreenManager();
-    void init();                                                              
+    void init();
     void shutdown();
-    void frame(float dt);                                           
+    void frame(float dt);
     bool wantsQuit() const { return quitRequested; }
 };
 

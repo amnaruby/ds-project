@@ -10,11 +10,9 @@ struct NodePos
     float x;
     float y;
     int depth;
-    TreeNode* node;                             
+    TreeNode* node;
 };
 
-                                                                                                      
-                                                                       
 class LayoutEngine
 {
 private:
@@ -28,10 +26,8 @@ private:
 public:
     LayoutEngine();
 
-                                                  
     void layoutTree(TreeNode* root);
 
-                                                             
     void layoutHeap(int count);
 
     int count() const { return pos.size(); }

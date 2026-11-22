@@ -1,7 +1,6 @@
 #ifndef SCREENIDS_H
 #define SCREENIDS_H
 
-                                                                                   
 struct Scr
 {
     static constexpr int NONE = -1;

@@ -11,7 +11,6 @@ int ResultScreen::frame(const LevelResult& r)
         Rectangle{ 0, 50, (float)Theme::SCREEN_W, 50 }, 42, r.success ? Theme::Gold() : Theme::Red());
     UI::TextCentered("Level " + r.levelId + "  -  " + r.title, Rectangle{ 0, 105, (float)Theme::SCREEN_W, 28 }, 22, Theme::TextDim());
 
-                                                    
     for (int k = 0; k < 3; k++)
     {
         Vector2 c{ cx - 70 + k * 70.0f, 190.0f };
