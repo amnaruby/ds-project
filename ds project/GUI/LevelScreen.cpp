@@ -106,7 +106,7 @@ LevelScreen::LevelScreen()
     : levelIndex(0), hasNext(false), settings(NULL), treeMode(0), useHeap(false),
     levelBackground{}, levelBackgroundLoaded(false), loadedBackgroundLevel(),
     stage(ST_MAIN), round(0), pos(0), currentId(-1), selectedId(-1), rotationDragId(-1), idA(-1), idB(-1),
-    lcaId(-1), labelled(0), targetCount(0), expectedRotType(0), pendingWinAfterAnim(false),
+    lcaId(-1), labelled(0), targetCount(0), expectedRotType(0), expectedRotPivotId(-1), pendingWinAfterAnim(false),
     reconSelected(-1), reconDragging(-1), reconNextId(2), reconShowPost(false),
     mirrorAnimIdx(0), rangeTotalMatches(0), rangeFoundMatches(0), rangeRemainingFrontier(0),
     workActive(0), swapPickA(-1), hintId(-1), hintTimer(0), flashId(-1), flashTimer(0),
@@ -317,8 +317,9 @@ void LevelScreen::syncWorkHeapView()
     heapView.setSnapshot(workHeap, workActive);
 }
 
-int LevelScreen::predictRotationForInsert(int key) const
+int LevelScreen::predictRotationForInsert(int key, int* pivotId) const
 {
+    if (pivotId) *pivotId = -1;
     AVL twin;
     int n = def.keys.size();
     for (int i = 0; i < n; i++) twin.insert(def.keys[i]);
@@ -327,7 +328,10 @@ int LevelScreen::predictRotationForInsert(int key) const
     for (int i = 0; i < log.size(); i++)
     {
         if (log.get(i).type == Event::ROTATE)
+        {
+            if (pivotId) *pivotId = log.get(i).b;
             return log.get(i).a + 1;
+        }
     }
     return 0;
 }
@@ -380,6 +384,7 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
     labelled = 0;
     targetCount = 0;
     expectedRotType = 0;
+    expectedRotPivotId = -1;
     pendingWinAfterAnim = false;
     reconTokens.clear();
     reconUsed.clear();
@@ -482,7 +487,8 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
             EventLog t;
             if (strEq(def.kind, "avl_single_rot") || strEq(def.kind, "avl_double_rot"))
             {
-                expectedRotType = predictRotationForInsert(def.key);
+                expectedRotType = predictRotationForInsert(def.key,
+                    strEq(def.kind, "avl_single_rot") ? &expectedRotPivotId : NULL);
                 twin.insert(def.key, &t);
             }
             optimal = t.alarmSteps() + 1;
@@ -577,6 +583,7 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
     }
 
     score.start(optimal, def.capacity);
+    if (def.avlChoices.size() > 0) stage = ST_CHOOSE_CASE;
     refreshLayout();
 }
 
@@ -951,7 +958,6 @@ void LevelScreen::finishManualAvlRotation(int draggedId, int pivotId)
     AVLNode* pivot = (AVLNode*)pivotPos->node;
     bool rotateRight = pivot->left == dragged;
     bool rotateLeft = pivot->right == dragged;
-
     if (!rotateRight && !rotateLeft)
     {
         say("Drop a child room onto its parent pivot.", Theme::Gold());
@@ -959,22 +965,29 @@ void LevelScreen::finishManualAvlRotation(int draggedId, int pivotId)
     }
 
     int chosenRotation = rotateRight ? Event::ROT_LL + 1 : Event::ROT_RR + 1;
-    if (chosenRotation != expectedRotType)
+    if (pivotId != expectedRotPivotId || chosenRotation != expectedRotType)
     {
         score.addPenalty(2, 50);
-        say("Wrong pivot or rotation! (+2 alarm, -50 pts)", Theme::Red());
+        say("Wrong pivot or rotation. Use the first unbalanced ancestor.", Theme::Red());
         if (score.failed()) finish(false);
         return;
     }
 
+    std::string beforeRotation = avl.serialize();
     EventLog rotationEvents;
     if (!avl.rotateAt(pivotId, rotateLeft, &rotationEvents))
     {
         say("That pivot cannot rotate in this direction.", Theme::Red());
         return;
     }
+    if (!avl.getRoot() || !avl.isBalanced())
+    {
+        avl.deserialize(beforeRotation);
+        refreshLayout();
+        say("That rotation would leave the tree unbalanced. Try the indicated pivot.", Theme::Red());
+        return;
+    }
 
-    Validator::validateAVL(avl);
     rotationEvents.add(Event::DONE);
     anim.load(rotationEvents, true);
     score.addSteps(1);
@@ -1735,6 +1748,8 @@ void LevelScreen::buildObjective(char* out, int maxLen) const
 
     appendStr(out, "\n", maxLen);
     appendStr(out, def.brief.c_str(), maxLen);
+    appendStr(out, "\n\nReproducible level seed: ", maxLen);
+    appendInt(out, static_cast<int>(def.seed), maxLen);
 }
 
 void LevelScreen::buildTooltip(int id, char* out, int maxLen) const
@@ -1848,7 +1863,7 @@ int LevelScreen::frame(float dt, LevelResult& out)
             rend.handleView(activeTreeArea, layout);
         if (!manualRotation)
             hover = rend.nodeAt(mouse, activeTreeArea, layout);
-        if (!manualRotation && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && hover >= 0 && !finished)
+        if (!manualRotation && stage != ST_CHOOSE_CASE && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && hover >= 0 && !finished)
         {
             onNodeClick(hover);
             refreshLayout();
@@ -1936,6 +1951,34 @@ int LevelScreen::frame(float dt, LevelResult& out)
     HUD::draw(hud, score, "Alarm & objective", objBuf, objectiveScroll);
 
     float cy = hud.y + hud.height + 8;
+    if (stage == ST_CHOOSE_CASE)
+    {
+        UI::Text("Choose a seeded rotation case:", side.x + 12, cy + 2, 14, Theme::Gold());
+        const float gap = 6.0f;
+        const int columns = def.avlChoices.size() > 2 ? 2 : def.avlChoices.size();
+        const float buttonW = (side.width - 24.0f - gap * (columns - 1)) / columns;
+        for (int choiceIndex = 0; choiceIndex < def.avlChoices.size(); ++choiceIndex)
+        {
+            const int column = choiceIndex % columns;
+            const int row = choiceIndex / columns;
+            Rectangle button{ side.x + 12 + column * (buttonW + gap), cy + 26 + row * 42.0f, buttonW, 36 };
+            if (UI::Button(button, def.avlChoices[choiceIndex].label.c_str()))
+            {
+                LevelDef selected = def;
+                const AvlCaseChoice& choice = def.avlChoices[choiceIndex];
+                selected.generation = choice.generation;
+                selected.seed = choice.seed;
+                selected.keys = choice.keys;
+                selected.key = choice.key;
+                selected.avlChoices.clear();
+                start(selected, levelIndex, hasNext, settings);
+                return Scr::NONE;
+            }
+        }
+        const float noteY = cy + 26 + ((def.avlChoices.size() + columns - 1) / columns) * 42.0f + 4.0f;
+        UI::Text("Each case has a fixed seed, so retries reproduce the same tree.",
+            side.x + 12, noteY, 13, Theme::TextDim());
+    }
     bool needsInput = ((strEq(def.kind, "height") || strEq(def.kind, "avl_bf")) &&
         (stage == ST_INPUT2 || (stage == ST_MAIN && selectedId >= 0))) ||
         ((strEq(def.kind, "lca") || strEq(def.kind, "avl_boss")) && stage == ST_INPUT2);

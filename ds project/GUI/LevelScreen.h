@@ -26,6 +26,7 @@ private:
     static constexpr int ST_CASE = 2;
     static constexpr int ST_ANIM = 3;
     static constexpr int ST_DONE = 4;
+    static constexpr int ST_CHOOSE_CASE = 5;
 
     LevelDef def;
     int levelIndex;
@@ -67,6 +68,7 @@ private:
     int labelled;
     int targetCount;
     int expectedRotType;
+    int expectedRotPivotId;
     bool pendingWinAfterAnim;
 
     DynArray<int> reconTokens;
@@ -126,7 +128,7 @@ private:
     void onRangeNodeClick(int id);
     void doAvlInsertWithAnim(bool winAfter);
     void finishManualAvlRotation(int draggedId, int pivotId);
-    int predictRotationForInsert(int key) const;
+    int predictRotationForInsert(int key, int* pivotId = NULL) const;
     int deleteCaseOfTarget();
     int heapIndexAt(Vector2 mouse, Rectangle treeArea) const;
     bool isWorkMaxHeap() const;

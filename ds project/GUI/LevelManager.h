@@ -2,7 +2,18 @@
 #define LEVELMANAGER_H
 
 #include <string>
+#include <cstdint>
 #include "../model/DynArray.h"
+
+struct AvlCaseChoice
+{
+    std::string label;
+    std::string generation;
+    std::uint32_t seed;
+    DynArray<int> keys;
+    int key;
+    AvlCaseChoice() : seed(0), key(0) {}
+};
 
 struct LevelDef
 {
@@ -10,22 +21,25 @@ struct LevelDef
     std::string title;
     std::string brief;
     std::string kind;
+    std::string generation;
     std::string outro;
     int act;
     int number;
+    std::uint32_t seed;
 
     DynArray<int> pre;
     DynArray<int> in;
     DynArray<int> post;
     DynArray<int> keys;
     DynArray<int> orders;
+    DynArray<AvlCaseChoice> avlChoices;
     int target;
     int key;
     int valA;
     int valB;
     int capacity;
 
-    LevelDef() : act(1), number(1), target(0), key(0), valA(0), valB(0), capacity(0) {}
+    LevelDef() : act(1), number(1), seed(0), target(0), key(0), valA(0), valB(0), capacity(0) {}
     bool playable() const { return kind != "todo"; }
 };
 
