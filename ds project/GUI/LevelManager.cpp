@@ -42,6 +42,38 @@ static void readIntArray(const JsonValue* arrayValue, DynArray<int>& outputValue
         outputValues.push_back(arrayValue->at(valueIndex)->asInt());
 }
 
+static bool hasMaxHeapViolation(const DynArray<int>& arr)
+{
+    for (int i = 0; i < arr.size(); i++)
+    {
+        int l = 2 * i + 1;
+        int r = 2 * i + 2;
+        if (l < arr.size() && arr[i] < arr[l]) return true;
+        if (r < arr.size() && arr[i] < arr[r]) return true;
+    }
+    return false;
+}
+
+static void ensureHeapRepairViolations(DynArray<int>& keys)
+{
+    if (keys.size() < 2) return;
+    if (!hasMaxHeapViolation(keys))
+    {
+        int n = keys.size();
+        int last = keys[n - 1];
+        for (int i = n - 1; i > 0; i--)
+            keys[i] = keys[i - 1];
+        keys[0] = last;
+
+        if (!hasMaxHeapViolation(keys) && n >= 3)
+        {
+            int tmp = keys[1];
+            keys[1] = keys[n - 1];
+            keys[n - 1] = tmp;
+        }
+    }
+}
+
 namespace
 {
     int bounded(std::mt19937& rng, int bound)
@@ -77,7 +109,7 @@ namespace
         for (int i = 0; i < count; ++i) values[i] = 10 + i * 7;
         stableShuffle(values, rng);
         std::vector<ShapeNode> nodes(1, ShapeNode{ values[0], -1, -1 });
-        std::vector<std::pair<int, int>> slots{ {0, 0}, {0, 1} };
+        std::vector<std::pair<int, int>> slots{ { 0, 0 },{ 0, 1 } };
         for (int i = 1; i < count; ++i)
         {
             int pick = bounded(rng, static_cast<int>(slots.size()));
@@ -154,8 +186,10 @@ namespace
         std::mt19937 rng(level.seed);
         int count = 8 + bounded(rng, 5);
         std::vector<int> values(count);
-        if (level.generation == "heap_reverse")
-            for (int i = 0;i < count;++i) values[i] = (count - i) * 10;
+        if (level.generation == "heap_reverse" || level.generation == "heap_repair")
+        {
+            for (int i = 0; i < count; ++i) values[i] = (i + 1) * 10;
+        }
         else if (level.generation == "heap_already")
         {
             for (int& v : values) v = 20 + bounded(rng, 900);
@@ -173,38 +207,6 @@ namespace
         else if (level.act == 2 && (level.generation == "bst_random" || level.generation == "bst_skewed")) generateAct2(level);
         else if (level.act == 3 && level.generation.rfind("avl_", 0) == 0 && level.generation != "avl_case_choice") generateAct3(level);
         else if (level.act == 4 && level.generation.rfind("heap_", 0) == 0) generateAct4(level);
-    }
-}
-
-static bool hasMaxHeapViolation(const DynArray<int>& arr)
-{
-    for (int i = 0; i < arr.size(); i++)
-    {
-        int l = 2 * i + 1;
-        int r = 2 * i + 2;
-        if (l < arr.size() && arr[i] < arr[l]) return true;
-        if (r < arr.size() && arr[i] < arr[r]) return true;
-    }
-    return false;
-}
-
-static void ensureHeapRepairViolations(DynArray<int>& keys)
-{
-    if (keys.size() < 2) return;
-    if (!hasMaxHeapViolation(keys))
-    {
-        int n = keys.size();
-        int last = keys[n - 1];
-        for (int i = n - 1; i > 0; i--)
-            keys[i] = keys[i - 1];
-        keys[0] = last;
-
-        if (!hasMaxHeapViolation(keys) && n >= 3)
-        {
-            int tmp = keys[1];
-            keys[1] = keys[n - 1];
-            keys[n - 1] = tmp;
-        }
     }
 }
 
@@ -256,9 +258,6 @@ void LevelManager::loadAll()
                 readIntArray(levelObject->get("post"), level.post);
                 readIntArray(levelObject->get("keys"), level.keys);
 
-                if (level.kind == "heap_repair")
-                    ensureHeapRepairViolations(level.keys);
-
                 const JsonValue* choiceList = levelObject->get("choices");
                 for (int choiceIndex = 0; choiceList && choiceIndex < choiceList->count(); ++choiceIndex)
                 {
@@ -293,6 +292,9 @@ void LevelManager::loadAll()
                         : orderName == "postorder" ? 2 : 3);
                 }
                 generateLevel(level);
+                if (level.kind == "heap_repair")
+                    ensureHeapRepairViolations(level.keys);
+
                 levels.push_back(level);
             }
             delete levelFile;

@@ -81,4 +81,12 @@ void runBSTTests(TestStats& t)
     t.check(((BSTNode*)skewed.getRoot()->right->right->right)->key == 4,
         "sorted insertion creates right leaning chain");
     t.check(Validator::validateBST(skewed), "validator accepts skewed BST");
+
+    BST deep;
+    for (int key = 1; key <= 10000; ++key) deep.insert(key);
+    BSTNode* lastByRank = deep.kthSmallest(10000);
+    t.check(lastByRank != NULL && lastByRank->key == 10000,
+        "iterative kth-smallest handles a 10000-node chain");
+    deep.clear();
+    t.check(deep.empty(), "iterative clear handles a 10000-node chain");
 }

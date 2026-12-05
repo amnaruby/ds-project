@@ -107,8 +107,7 @@ LevelScreen::LevelScreen()
     : levelIndex(0), hasNext(false), settings(NULL), treeMode(0), useHeap(false),
     levelBackground{}, levelBackgroundLoaded(false), loadedBackgroundLevel(),
     stage(ST_MAIN), round(0), pos(0), currentId(-1), selectedId(-1), rotationDragId(-1), idA(-1), idB(-1),
-    lcaId(-1), labelled(0), targetCount(0), expectedRotType(0), doubleRotStep(0), pendingWinAfterAnim(false),
-    lcaId(-1), labelled(0), targetCount(0), expectedRotType(0), expectedRotPivotId(-1), pendingWinAfterAnim(false),
+    lcaId(-1), labelled(0), targetCount(0), expectedRotType(0), expectedRotPivotId(-1), doubleRotStep(0), pendingWinAfterAnim(false),
     reconSelected(-1), reconDragging(-1), reconNextId(2), reconShowPost(false),
     mirrorAnimIdx(0), rangeTotalMatches(0), rangeFoundMatches(0), rangeRemainingFrontier(0),
     workActive(0), swapPickA(-1), heapBossPhase(0), heapBossSeed(987654321u),
@@ -1034,8 +1033,6 @@ void LevelScreen::finishManualAvlRotation(int draggedId, int pivotId)
 
     if (strEq(def.kind, "avl_double_rot"))
     {
-        // Step 0: child rotation (LR -> rotate left on left child; RL -> rotate right on right child)
-        // Step 1: grandparent rotation (LR -> rotate right on unbalanced node; RL -> rotate left on unbalanced node)
         bool isLR = (expectedRotType == Event::ROT_LR + 1);
         int expectedDir = (doubleRotStep == 0)
             ? (isLR ? Event::ROT_RR + 1 : Event::ROT_LL + 1)
@@ -1055,7 +1052,6 @@ void LevelScreen::finishManualAvlRotation(int draggedId, int pivotId)
 
         if (doubleRotStep == 0)
         {
-            // Pivot for step 1 must be a child of an unbalanced node (|BF| > 1)
             AVLNode* gp = (AVLNode*)pivot->parent;
             int gpBf = gp ? avl.balanceFactor(gp) : 0;
             if (!gp || (gpBf <= 1 && gpBf >= -1))
@@ -1291,7 +1287,6 @@ void LevelScreen::onHeapClick(int idx)
     {
         if (heapBossPhase == 0)
         {
-            // Phase 0: Build initial Max Heap using valid parent-child swaps
             bool isParentChild = (a == (b - 1) / 2) || (b == (a - 1) / 2);
             if (!isParentChild)
             {
@@ -1351,7 +1346,6 @@ void LevelScreen::onHeapClick(int idx)
 
         if (heapBossPhase == 1)
         {
-            // Phase 1: Extract max by swapping root (0) with end of active heap (workActive - 1)
             int lastActive = workActive - 1;
             bool isRootEndSwap = (a == 0 && b == lastActive) || (b == 0 && a == lastActive);
             if (!isRootEndSwap)
@@ -1422,7 +1416,6 @@ void LevelScreen::onHeapClick(int idx)
 
         if (heapBossPhase == 2)
         {
-            // Phase 2: Restore Max Heap property on remaining active heap
             bool isParentChild = (a == (b - 1) / 2) || (b == (a - 1) / 2);
             if (!isParentChild)
             {

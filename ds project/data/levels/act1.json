@@ -5,43 +5,46 @@
       "title": "Guard Patrol",
       "kind": "traversal",
       "brief": "Guards patrol the blueprint wing in a fixed order. Predict their route by clicking the rooms in the order the patrol visits them.",
-      "orders": ["preorder", "inorder", "postorder", "levelorder"],
-      "pre": [8, 3, 1, 6, 4, 7, 10, 14, 13],
-      "in":  [1, 3, 4, 6, 7, 8, 10, 13, 14]
+      "orders": [
+        "preorder",
+        "inorder",
+        "postorder",
+        "levelorder"
+      ],
+      "seed": 107956,
+      "generation": "tree_random_shape"
     },
     {
       "id": "1.2",
       "title": "Decode the Blueprint",
       "kind": "reconstruction",
       "brief": "Reconstruct the hidden vault by dragging room tokens into their correct tree positions using preorder and inorder, or postorder and inorder traversals.",
-      "pre": [ 8, 3, 1, 6, 4, 7, 10, 14, 13 ],
-      "in": [ 1, 3, 4, 6, 7, 8, 10, 13, 14 ],
-      "post": [ 1, 4, 7, 6, 3, 13, 14, 10, 8 ]
+      "seed": 115875,
+      "generation": "tree_random_shape"
     },
     {
       "id": "1.3",
       "title": "The Alarm Spreads",
       "kind": "height",
       "brief": "The alarm spreads from the leaves upward. Enter each room's height (a leaf has height 1), then report the diameter.",
-      "pre": [20, 12, 5, 15, 31, 25, 40],
-      "in":  [5, 12, 15, 20, 25, 31, 40]
+      "seed": 123794,
+      "generation": "tree_random_shape"
     },
     {
       "id": "1.4",
       "title": "Where Routes Meet",
       "kind": "lca",
       "brief": "Two escape routes start in the marked rooms. Find the room where they meet.",
-      "a": 4, "b": 13,
-      "pre": [8, 3, 1, 6, 4, 7, 10, 14, 13],
-      "in":  [1, 3, 4, 6, 7, 8, 10, 13, 14]
+      "seed": 131713,
+      "generation": "tree_random_shape"
     },
     {
       "id": "1.5",
       "title": "Mirror the Vault",
       "kind": "mirror",
       "brief": "Mirror the vault by swapping the left and right children of every node. Complete the operation manually from the bottom up or use Auto.",
-      "pre": [ 8, 3, 1, 6, 4, 7, 10, 14, 13 ],
-      "in": [ 1, 3, 4, 6, 7, 8, 10, 13, 14 ]
+      "seed": 139632,
+      "generation": "tree_random_shape"
     }
   ]
 }

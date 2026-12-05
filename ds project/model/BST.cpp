@@ -11,10 +11,24 @@ BST::~BST() { clear(); }
 
 void BST::deleteTree(BSTNode* node)
 {
-    if (!node) return;
-    deleteTree((BSTNode*)node->left);
-    deleteTree((BSTNode*)node->right);
-    delete node;
+    // Repeated right rotations turn the tree into a vine that can be freed
+    // without recursion, even when sorted inserts produced a very deep chain.
+    while (node)
+    {
+        if (node->left)
+        {
+            BSTNode* left = (BSTNode*)node->left;
+            node->left = left->right;
+            left->right = node;
+            node = left;
+        }
+        else
+        {
+            BSTNode* next = (BSTNode*)node->right;
+            delete node;
+            node = next;
+        }
+    }
 }
 
 void BST::clear()
@@ -195,11 +209,22 @@ int* BST::inorderKeys(int& count) const
 BSTNode* BST::kthSmallest(int k) const
 {
     if (k < 1 || k > nodeCount) return NULL;
-    int count = 0;
-    int* values = inorderKeys(count);
-    int key = values[k - 1];
-    delete[] values;
-    return (BSTNode*)search(key);
+    DynArray<BSTNode*> pending;
+    BSTNode* current = root;
+    int visited = 0;
+    while (current || !pending.empty())
+    {
+        while (current)
+        {
+            pending.push_back(current);
+            current = (BSTNode*)current->left;
+        }
+        current = pending.back();
+        pending.pop_back();
+        if (++visited == k) return current;
+        current = (BSTNode*)current->right;
+    }
+    return NULL;
 }
 
 BSTNode* BST::findById(BSTNode* node, int id) const

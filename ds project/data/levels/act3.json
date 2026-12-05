@@ -5,42 +5,87 @@
       "title": "Read the Badges",
       "kind": "avl_bf",
       "brief": "Every room displays its balance status. Click each room and enter its balance factor: height(left) - height(right).",
-      "keys": [ 40, 20, 60, 10, 30, 50, 25 ]
+      "seed": 307956,
+      "generation": "avl_balanced"
     },
     {
       "id": "3.2",
       "title": "Single Rotations",
       "kind": "avl_single_rot",
-      "brief": "Walk the AVL search path to insert the key. Then drag the heavy-side child onto its pivot to perform the LL or RR rotation.",
-      "keys": [ 40, 25, 60, 15, 30 ],
-      "key": 10
+      "brief": "Choose LL or RR, then walk the search path and perform the matching single rotation.",
+      "seed": 315875,
+      "choices": [
+        {
+          "label": "LL rotation",
+          "generation": "avl_ll",
+          "seed": 315875
+        },
+        {
+          "label": "RR rotation",
+          "generation": "avl_rr",
+          "seed": 315876
+        }
+      ]
     },
     {
       "id": "3.3",
       "title": "Double Rotations",
       "kind": "avl_double_rot",
-      "brief": "Walk the path to insert the key, then identify whether an LR or RL double rotation restores balance.",
-      "keys": [ 50, 20, 70, 10, 30 ],
-      "key": 25
+      "brief": "Choose LR or RL, then walk the search path and select the matching double rotation.",
+      "seed": 323794,
+      "choices": [
+        {
+          "label": "LR rotation",
+          "generation": "avl_lr",
+          "seed": 323794
+        },
+        {
+          "label": "RL rotation",
+          "generation": "avl_rl",
+          "seed": 323795
+        }
+      ]
     },
     {
       "id": "3.4",
-      "title": "Auto Mode",
+      "title": "Rotation Prediction",
       "kind": "avl_predict",
-      "brief": "Auto mode inserts the key and rebalances automatically. Predict which rotation (if any) will occur before it runs.",
-      "keys": [ 30, 20, 50, 40, 60 ],
-      "key": 70
+      "brief": "Choose a seeded LL, RR, LR, or RL insertion case and predict the rotation before auto-rebalancing.",
+      "seed": 331713,
+      "choices": [
+        {
+          "label": "Predict LL",
+          "generation": "avl_ll",
+          "seed": 331713
+        },
+        {
+          "label": "Predict RR",
+          "generation": "avl_rr",
+          "seed": 331714
+        },
+        {
+          "label": "Predict LR",
+          "generation": "avl_lr",
+          "seed": 331715
+        },
+        {
+          "label": "Predict RL",
+          "generation": "avl_rl",
+          "seed": 331716
+        }
+      ]
     },
     {
       "id": "3.5",
       "title": "Boss: Order-statistic Heist",
       "kind": "avl_boss",
       "brief": "Use subtreeSize augmentation: click the k-th smallest room (k = 4), then report the rank of key 50.",
-      "keys": [ 45, 25, 65, 15, 35, 50, 75, 30, 40 ],
       "a": 4,
       "b": 50,
       "capacity": 16,
-      "outro": "Augmented AVL trees maintain height and subtreeSize in O(log n) per rotation, enabling O(log n) kth and rank queries."
+      "outro": "Augmented AVL trees maintain height and subtreeSize in O(log n) per rotation, enabling O(log n) kth and rank queries.",
+      "seed": 339632,
+      "generation": "avl_boss"
     }
   ]
 }
