@@ -110,7 +110,8 @@ LevelScreen::LevelScreen()
     lcaId(-1), labelled(0), targetCount(0), expectedRotType(0), expectedRotPivotId(-1), doubleRotStep(0), pendingWinAfterAnim(false),
     reconSelected(-1), reconDragging(-1), reconNextId(2), reconShowPost(false),
     mirrorAnimIdx(0), rangeTotalMatches(0), rangeFoundMatches(0), rangeRemainingFrontier(0),
-    workActive(0), swapPickA(-1), heapBossPhase(0), heapBossSeed(987654321u),
+    workActive(0), swapPickA(-1), heapBossPhase(0), heapExtractPhase(0), heapBossSeed(987654321u),
+    raceTimeLeft(0.0f), raceMaxTime(0.0f),
     hintId(-1), hintTimer(0), flashId(-1), flashTimer(0),
     messageColor(WHITE), messageTimer(0), finished(false), finishSuccess(false), endTimer(0), objectiveScroll(0)
 {
@@ -275,6 +276,33 @@ void LevelScreen::markSubtreeState(TreeNode* node, int state)
     markSubtreeState(node->right, state);
 }
 
+void LevelScreen::highlightLcaPaths()
+{
+    int ca = 0, cb = 0, cl = 0;
+    int* pa = bt.pathTo(idA, ca);
+    int* pb = bt.pathTo(idB, cb);
+    int* pl = bt.pathTo(lcaId, cl);
+
+    for (int i = cl; i < ca; i++)
+    {
+        if (pa[i] != idA && pa[i] != lcaId)
+            setMark(pa[i], AnimationController::ST_VISITED);
+    }
+    for (int i = cl; i < cb; i++)
+    {
+        if (pb[i] != idB && pb[i] != lcaId)
+            setMark(pb[i], AnimationController::ST_VISITED);
+    }
+
+    setMark(idA, AnimationController::ST_TARGET);
+    setMark(idB, AnimationController::ST_TARGET);
+    setMark(lcaId, AnimationController::ST_CORRECT);
+
+    delete[] pa;
+    delete[] pb;
+    delete[] pl;
+}
+
 void LevelScreen::say(const char* text, Color c)
 {
     copyStr(message, text, 256);
@@ -315,6 +343,22 @@ int LevelScreen::countMaxHeapSwaps(const DynArray<int>& arr, int activeLen) cons
     for (int i = 0; i < activeLen; i++) buf[i] = arr[i];
     twin.buildMaxHeap(buf, activeLen);
     delete[] buf;
+    return (int)twin.getSwaps();
+}
+
+int LevelScreen::countExtractMaxSwaps(const DynArray<int>& arr, int activeLen, int extracts) const
+{
+    if (activeLen <= 1 || extracts <= 0) return 0;
+    MaxHeap twin;
+    int* buf = new int[activeLen];
+    for (int i = 0; i < activeLen; i++) buf[i] = arr[i];
+    twin.buildMaxHeap(buf, activeLen);
+    delete[] buf;
+    twin.resetStats();
+
+    int count = extracts < activeLen ? extracts : activeLen;
+    for (int i = 0; i < count; i++)
+        twin.extractMax();
     return (int)twin.getSwaps();
 }
 
@@ -446,6 +490,9 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
     workActive = 0;
     swapPickA = -1;
     heapBossPhase = 0;
+    heapExtractPhase = 0;
+    raceTimeLeft = 0.0f;
+    raceMaxTime = 0.0f;
     hintTimer = flashTimer = messageTimer = endTimer = 0;
     finished = false;
     finishSuccess = false;
@@ -503,6 +550,7 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
                 workHeap.clear();
                 for (int i = 0; i < heap.getTotalSize(); i++) workHeap.push_back(heap.getArray()[i]);
                 workActive = heap.getSize();
+                heapExtractPhase = 0;
             }
             syncWorkHeapView();
 
@@ -510,7 +558,14 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
             {
                 targetCount = def.valA > 0 ? def.valA : 3;
                 if (targetCount > workActive) targetCount = workActive;
-                optimal = targetCount * 2;
+                optimal = countExtractMaxSwaps(workHeap, workActive, targetCount);
+                if (optimal < targetCount) optimal = targetCount;
+
+                if (strEq(def.kind, "heap_race"))
+                {
+                    raceMaxTime = def.valB > 0 ? (float)def.valB : (float)(targetCount * 10 + 15);
+                    raceTimeLeft = raceMaxTime;
+                }
             }
             else
             {
@@ -541,7 +596,7 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
             int k = def.valA > 0 ? def.valA : 1;
             AVLNode* kn = avl.kth(k);
             idA = kn ? kn->id : -1;
-            optimal = avl.getHeight(avl.getRoot()) + 1;
+            optimal = 2;
         }
         else
         {
@@ -671,6 +726,7 @@ void LevelScreen::finish(bool success)
     endTimer = success ? 1.4f : 1.0f;
     stage = ST_DONE;
     if (success) say("Level complete!", Theme::Green());
+    else if (strEq(def.kind, "heap_race") && raceTimeLeft <= 0.0f) say("Time's up! The vault sealed.", Theme::Red());
     else say("The alarm is full!", Theme::Red());
 }
 
@@ -1181,11 +1237,16 @@ void LevelScreen::runModelHeapExtract()
     for (int i = 0; i < beforeAct; i++) workHeap[i] = heap.getArray()[i];
     workActive = beforeAct - 1;
     labelled++;
+    heapExtractPhase = 0;
+    swapPickA = -1;
     score.addSteps(1);
 
     heapView.setSnapshot(before, beforeAct);
     anim.load(log, true);
-    pendingWinAfterAnim = (labelled >= targetCount);
+    bool willWin = (labelled >= targetCount);
+    if (willWin && strEq(def.kind, "heap_race") && raceTimeLeft > 0.0f)
+        score.addBonus((int)(raceTimeLeft * 100.0f));
+    pendingWinAfterAnim = willWin;
     stage = ST_ANIM;
     refreshLayout();
 }
@@ -1204,8 +1265,6 @@ void LevelScreen::runModelHeapSort()
     delete[] buf;
     log.add(Event::DONE);
 
-    int remainingOpt = score.getOptimal() - score.getSteps();
-    score.addSteps(remainingOpt > 1 ? remainingOpt : 1);
     workActive = 0;
     heapBossPhase = 2;
     heapView.setSnapshot(before, beforeAct);
@@ -1282,6 +1341,129 @@ void LevelScreen::onHeapClick(int idx)
     int a = swapPickA;
     int b = idx;
     swapPickA = -1;
+
+    if (strEq(def.kind, "heap_extract") || strEq(def.kind, "heap_race"))
+    {
+        if (heapExtractPhase == 0)
+        {
+            int lastActive = workActive - 1;
+            bool isRootEndSwap = (a == 0 && b == lastActive) || (b == 0 && a == lastActive);
+            if (!isRootEndSwap)
+            {
+                copyStr(msg, "Swap root (0) with last active index (", 256);
+                appendInt(msg, lastActive, 256);
+                appendStr(msg, ") to extract max", 256);
+                wrong(msg);
+                return;
+            }
+
+            DynArray<int> before = workHeap;
+            int beforeAct = workActive;
+            int extractedVal = workHeap[0];
+
+            int tmp = workHeap[0];
+            workHeap[0] = workHeap[lastActive];
+            workHeap[lastActive] = tmp;
+            workActive--;
+
+            EventLog log;
+            log.add(Event::EXTRACT_MAX, 0, extractedVal);
+            log.add(Event::HEAP_SWAP, 0, lastActive, 0);
+            log.add(Event::HEAP_SIZE_CHANGE, beforeAct, workActive);
+            log.add(Event::MARK_SORTED, lastActive, extractedVal);
+            log.add(Event::DONE);
+
+            playLog.add(Event::EXTRACT_MAX, 0, extractedVal);
+            playLog.add(Event::HEAP_SWAP, 0, lastActive, 0);
+            playLog.add(Event::HEAP_SIZE_CHANGE, beforeAct, workActive);
+            playLog.add(Event::MARK_SORTED, lastActive, extractedVal);
+            score.addSteps(1);
+
+            heapView.setSnapshot(before, beforeAct);
+            anim.load(log, true);
+
+            if (isWorkMaxHeap())
+            {
+                labelled++;
+                heapExtractPhase = 0;
+                if (labelled >= targetCount || workActive <= 0)
+                {
+                    if (strEq(def.kind, "heap_race") && raceTimeLeft > 0.0f)
+                        score.addBonus((int)(raceTimeLeft * 100.0f));
+                    pendingWinAfterAnim = true;
+                    stage = ST_ANIM;
+                }
+                else
+                {
+                    copyStr(msg, "Extracted ", 256);
+                    appendInt(msg, extractedVal, 256);
+                    appendStr(msg, "! Heap is valid - extract the next max.", 256);
+                    say(msg, Theme::Green());
+                }
+            }
+            else
+            {
+                heapExtractPhase = 1;
+                copyStr(msg, "Extracted ", 256);
+                appendInt(msg, extractedVal, 256);
+                appendStr(msg, "! Now sift down to restore Max Heap.", 256);
+                say(msg, Theme::Yellow());
+            }
+            return;
+        }
+        else
+        {
+            bool isParentChild = (a == (b - 1) / 2) || (b == (a - 1) / 2);
+            if (!isParentChild)
+            {
+                wrong("Restore heap: swap a parent with one of its children");
+                return;
+            }
+            int parent = a < b ? a : b;
+            int child = a < b ? b : a;
+            if (workHeap[parent] >= workHeap[child])
+            {
+                wrong("Unnecessary swap - parent is already >= child");
+                return;
+            }
+
+            DynArray<int> before = workHeap;
+            int tmp = workHeap[a];
+            workHeap[a] = workHeap[b];
+            workHeap[b] = tmp;
+
+            EventLog log;
+            log.add(Event::HEAP_SWAP, a, b, 0);
+            log.add(Event::DONE);
+            playLog.add(Event::HEAP_SWAP, a, b, 0);
+            score.addSteps(1);
+
+            heapView.setSnapshot(before, workActive);
+            anim.load(log, true);
+
+            if (isWorkMaxHeap())
+            {
+                labelled++;
+                heapExtractPhase = 0;
+                if (labelled >= targetCount || workActive <= 0)
+                {
+                    if (strEq(def.kind, "heap_race") && raceTimeLeft > 0.0f)
+                        score.addBonus((int)(raceTimeLeft * 100.0f));
+                    pendingWinAfterAnim = true;
+                    stage = ST_ANIM;
+                }
+                else
+                {
+                    say("Max Heap restored! Swap root (0) with last active index next.", Theme::Green());
+                }
+            }
+            else
+            {
+                say("Keep sifting down until all '!' violations are fixed.", Theme::Green());
+            }
+            return;
+        }
+    }
 
     if (strEq(def.kind, "heap_boss"))
     {
@@ -1568,11 +1750,11 @@ void LevelScreen::onNodeClick(int id)
         {
             playLog.add(Event::VISIT, id);
             score.addSteps(1);
-            setMark(id, AnimationController::ST_CORRECT);
+            highlightLcaPaths();
             stage = ST_INPUT2;
             input.clear();
             input.setFocus(true);
-            say("Correct meeting room! Now count the path between the two rooms.", Theme::Green());
+            say("Correct meeting room! Highlighted the paths between A and B - count the edges.", Theme::Green());
         }
         else
         {
@@ -1591,6 +1773,21 @@ void LevelScreen::onNodeClick(int id)
         setMark(id, AnimationController::ST_SELECTED);
         input.clear();
         input.setFocus(true);
+
+        const NodePos* p = layout.find(id);
+        if (p && p->node)
+        {
+            AVLNode* an = (AVLNode*)p->node;
+            int lh = avl.getHeight((AVLNode*)an->left);
+            int rh = avl.getHeight((AVLNode*)an->right);
+            copyStr(msg, "Selected key ", 256);
+            appendInt(msg, an->key, 256);
+            appendStr(msg, ": left height = ", 256);
+            appendInt(msg, lh, 256);
+            appendStr(msg, ", right height = ", 256);
+            appendInt(msg, rh, 256);
+            say(msg, Theme::Gold());
+        }
         return;
     }
 
@@ -1951,6 +2148,22 @@ void LevelScreen::buildBanner(char* out, int maxLen) const
     }
     if (strEq(def.kind, "avl_bf"))
     {
+        if (selectedId >= 0)
+        {
+            const NodePos* p = layout.find(selectedId);
+            if (p && p->node)
+            {
+                AVLNode* an = (AVLNode*)p->node;
+                copyStr(out, "Key ", maxLen);
+                appendInt(out, an->key, maxLen);
+                appendStr(out, " | Left H: ", maxLen);
+                appendInt(out, avl.getHeight((AVLNode*)an->left), maxLen);
+                appendStr(out, "  Right H: ", maxLen);
+                appendInt(out, avl.getHeight((AVLNode*)an->right), maxLen);
+                appendStr(out, "  -> Type BF", maxLen);
+                return;
+            }
+        }
         copyStr(out, "Click each room and type its BALANCE FACTOR", maxLen);
         return;
     }
@@ -2011,13 +2224,38 @@ void LevelScreen::buildBanner(char* out, int maxLen) const
         copyStr(out, "REPAIR MAX HEAP - Fix all '!' violations", maxLen);
         return;
     }
-    if (strEq(def.kind, "heap_extract") || strEq(def.kind, "heap_race"))
+    if (strEq(def.kind, "heap_extract"))
     {
-        copyStr(out, "EXTRACT MAX (", maxLen);
+        if (heapExtractPhase == 0)
+        {
+            copyStr(out, "EXTRACT MAX (", maxLen);
+            appendInt(out, labelled, maxLen);
+            appendStr(out, "/", maxLen);
+            appendInt(out, targetCount, maxLen);
+            appendStr(out, ") - Swap root (0) with last active (", maxLen);
+            appendInt(out, workActive > 0 ? workActive - 1 : 0, maxLen);
+            appendStr(out, ")", maxLen);
+        }
+        else
+        {
+            copyStr(out, "EXTRACT MAX (", maxLen);
+            appendInt(out, labelled, maxLen);
+            appendStr(out, "/", maxLen);
+            appendInt(out, targetCount, maxLen);
+            appendStr(out, ") - Sift down to restore Max Heap", maxLen);
+        }
+        return;
+    }
+    if (strEq(def.kind, "heap_race"))
+    {
+        copyStr(out, "HEAP RACE (", maxLen);
         appendInt(out, labelled, maxLen);
         appendStr(out, "/", maxLen);
         appendInt(out, targetCount, maxLen);
-        appendStr(out, ")", maxLen);
+        appendStr(out, ") | ", maxLen);
+        appendInt(out, (int)ceilf(raceTimeLeft), maxLen);
+        appendStr(out, "s - ", maxLen);
+        appendStr(out, heapExtractPhase == 0 ? "Swap root & end" : "Sift down", maxLen);
         return;
     }
     if (strEq(def.kind, "heap_boss"))
@@ -2087,7 +2325,7 @@ void LevelScreen::buildObjective(char* out, int maxLen) const
         appendInt(out, labelled, maxLen);
         appendStr(out, "/", maxLen);
         appendInt(out, avl.size(), maxLen);
-        appendStr(out, ". Press Enter to submit.\n", maxLen);
+        appendStr(out, ". Formula: BF = height(left) - height(right).\n", maxLen);
     }
     else if (strEq(def.kind, "search") || strEq(def.kind, "insert") || strEq(def.kind, "delete"))
     {
@@ -2116,6 +2354,16 @@ void LevelScreen::buildObjective(char* out, int maxLen) const
         }
         else
             appendStr(out, "Walk from the root to the insertion slot, then perform both rotations manually.\n", maxLen);
+    }
+    else if (strEq(def.kind, "heap_extract"))
+    {
+        appendStr(out, "Swap root (0) with last active node, then sift down to repair the heap.\n", maxLen);
+    }
+    else if (strEq(def.kind, "heap_race"))
+    {
+        appendStr(out, "Extract ", maxLen);
+        appendInt(out, targetCount, maxLen);
+        appendStr(out, " max elements before time runs out! (+100 pts per sec remaining)\n", maxLen);
     }
     else if (strEq(def.kind, "heap_boss"))
     {
@@ -2156,8 +2404,18 @@ void LevelScreen::buildTooltip(int id, char* out, int maxLen) const
     if (treeMode == 2)
     {
         AVLNode* an = (AVLNode*)p->node;
-        appendStr(out, "\nBF: ", maxLen);
-        appendInt(out, avl.balanceFactor(an), maxLen);
+        if (strEq(def.kind, "avl_bf"))
+        {
+            appendStr(out, "\nleft height: ", maxLen);
+            appendInt(out, avl.getHeight((AVLNode*)an->left), maxLen);
+            appendStr(out, " | right height: ", maxLen);
+            appendInt(out, avl.getHeight((AVLNode*)an->right), maxLen);
+        }
+        else
+        {
+            appendStr(out, "\nBF: ", maxLen);
+            appendInt(out, avl.balanceFactor(an), maxLen);
+        }
         appendStr(out, " | size: ", maxLen);
         appendInt(out, an->size, maxLen);
     }
@@ -2196,6 +2454,16 @@ int LevelScreen::frame(float dt, LevelResult& out)
     if (messageTimer > 0) messageTimer -= dt;
     if (flashTimer > 0) flashTimer -= dt;
     if (hintTimer > 0) hintTimer -= dt;
+
+    if (!finished && strEq(def.kind, "heap_race") && stage != ST_DONE)
+    {
+        raceTimeLeft -= dt;
+        if (raceTimeLeft <= 0.0f)
+        {
+            raceTimeLeft = 0.0f;
+            finish(false);
+        }
+    }
 
     if (stage == ST_ANIM && anim.finished() && !finished)
     {
@@ -2421,15 +2689,29 @@ int LevelScreen::frame(float dt, LevelResult& out)
             if (UI::Button(Rectangle{ side.x + 10, cy + 12, 175, 34 }, "Build Max Heap"))
                 runModelHeapBuild();
         }
-        else if (strEq(def.kind, "heap_extract") || strEq(def.kind, "heap_race"))
+        else if (strEq(def.kind, "heap_extract"))
         {
-            if (UI::Button(Rectangle{ side.x + 10, cy + 12, 175, 34 }, "Extract Max"))
+            if (UI::Button(Rectangle{ side.x + 10, cy + 12, 175, 34 }, "Auto Extract Max"))
                 runModelHeapExtract();
+        }
+        else if (strEq(def.kind, "heap_race"))
+        {
+            if (UI::Button(Rectangle{ side.x + 10, cy + 12, 155, 34 }, "Extract Max"))
+                runModelHeapExtract();
+
+            float frac = raceMaxTime > 0.0f ? (raceTimeLeft / raceMaxTime) : 0.0f;
+            if (frac < 0.0f) frac = 0.0f;
+            if (frac > 1.0f) frac = 1.0f;
+            Rectangle timerBar{ side.x + 174, cy + 12, side.width - 186, 34 };
+            DrawRectangleRec(timerBar, Color{ 12, 10, 22, 255 });
+            DrawRectangleRec(Rectangle{ timerBar.x, timerBar.y, timerBar.width * frac, timerBar.height },
+                frac < 0.25f ? Theme::Red() : frac < 0.5f ? Theme::Yellow() : Theme::Green());
+            DrawRectangleLinesEx(timerBar, 1.0f, Theme::PanelEdge());
+            UI::TextCentered(UI::Num((int)ceilf(raceTimeLeft)) + "s", timerBar, 16, Theme::Text());
         }
         else if (strEq(def.kind, "heap_boss"))
         {
-            if (UI::Button(Rectangle{ side.x + 10, cy + 12, 175, 34 }, "Auto Heap Sort"))
-                runModelHeapSort();
+            UI::Text("", side.x + 12, cy + 16, 14, Theme::Gold());
         }
     }
     else if (isReconKind() && stage == ST_MAIN && def.post.size() > 0)

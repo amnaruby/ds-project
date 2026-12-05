@@ -90,7 +90,10 @@ private:
     int workActive;
     int swapPickA;
     int heapBossPhase;
+    int heapExtractPhase;
     unsigned int heapBossSeed;
+    float raceTimeLeft;
+    float raceMaxTime;
 
     int hintId;
     float hintTimer;
@@ -128,6 +131,7 @@ private:
     void loadLevelBackground();
     void drawLevelBackground(Rectangle treeArea) const;
     void markSubtreeState(TreeNode* node, int state);
+    void highlightLcaPaths();
     void onRangeNodeClick(int id);
     void doAvlInsertWithAnim(bool winAfter);
     void finishManualAvlRotation(int draggedId, int pivotId);
@@ -136,6 +140,7 @@ private:
     int heapIndexAt(Vector2 mouse, Rectangle treeArea) const;
     bool isWorkMaxHeap() const;
     int countMaxHeapSwaps(const DynArray<int>& arr, int activeLen) const;
+    int countExtractMaxSwaps(const DynArray<int>& arr, int activeLen, int extracts) const;
     void generateFreshBossHeap();
     void syncWorkHeapView();
     void runModelHeapBuild();
