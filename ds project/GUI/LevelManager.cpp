@@ -38,6 +38,38 @@ static void readIntArray(const JsonValue* arrayValue, DynArray<int>& outputValue
         outputValues.push_back(arrayValue->at(valueIndex)->asInt());
 }
 
+static bool hasMaxHeapViolation(const DynArray<int>& arr)
+{
+    for (int i = 0; i < arr.size(); i++)
+    {
+        int l = 2 * i + 1;
+        int r = 2 * i + 2;
+        if (l < arr.size() && arr[i] < arr[l]) return true;
+        if (r < arr.size() && arr[i] < arr[r]) return true;
+    }
+    return false;
+}
+
+static void ensureHeapRepairViolations(DynArray<int>& keys)
+{
+    if (keys.size() < 2) return;
+    if (!hasMaxHeapViolation(keys))
+    {
+        int n = keys.size();
+        int last = keys[n - 1];
+        for (int i = n - 1; i > 0; i--)
+            keys[i] = keys[i - 1];
+        keys[0] = last;
+
+        if (!hasMaxHeapViolation(keys) && n >= 3)
+        {
+            int tmp = keys[1];
+            keys[1] = keys[n - 1];
+            keys[n - 1] = tmp;
+        }
+    }
+}
+
 void LevelManager::loadAll()
 {
     levels.clear();
@@ -83,6 +115,9 @@ void LevelManager::loadAll()
                 readIntArray(levelObject->get("in"), level.in);
                 readIntArray(levelObject->get("post"), level.post);
                 readIntArray(levelObject->get("keys"), level.keys);
+
+                if (level.kind == "heap_repair")
+                    ensureHeapRepairViolations(level.keys);
 
                 const JsonValue* orderList = levelObject->get("orders");
                 for (int orderIndex = 0; orderList && orderIndex < orderList->count(); orderIndex++)

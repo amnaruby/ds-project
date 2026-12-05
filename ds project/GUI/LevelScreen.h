@@ -67,6 +67,7 @@ private:
     int labelled;
     int targetCount;
     int expectedRotType;
+    int doubleRotStep;
     bool pendingWinAfterAnim;
 
     DynArray<int> reconTokens;
@@ -86,6 +87,8 @@ private:
     DynArray<int> workHeap;
     int workActive;
     int swapPickA;
+    int heapBossPhase;
+    unsigned int heapBossSeed;
 
     int hintId;
     float hintTimer;
@@ -130,6 +133,8 @@ private:
     int deleteCaseOfTarget();
     int heapIndexAt(Vector2 mouse, Rectangle treeArea) const;
     bool isWorkMaxHeap() const;
+    int countMaxHeapSwaps(const DynArray<int>& arr, int activeLen) const;
+    void generateFreshBossHeap();
     void syncWorkHeapView();
     void runModelHeapBuild();
     void runModelHeapExtract();

@@ -3,6 +3,7 @@
 #include "HUD.h"
 #include "../model/Validator.h"
 #include <cmath>
+#include <ctime>
 
 static void copyStr(char* dst, const char* src, int maxLen)
 {
@@ -106,10 +107,11 @@ LevelScreen::LevelScreen()
     : levelIndex(0), hasNext(false), settings(NULL), treeMode(0), useHeap(false),
     levelBackground{}, levelBackgroundLoaded(false), loadedBackgroundLevel(),
     stage(ST_MAIN), round(0), pos(0), currentId(-1), selectedId(-1), rotationDragId(-1), idA(-1), idB(-1),
-    lcaId(-1), labelled(0), targetCount(0), expectedRotType(0), pendingWinAfterAnim(false),
+    lcaId(-1), labelled(0), targetCount(0), expectedRotType(0), doubleRotStep(0), pendingWinAfterAnim(false),
     reconSelected(-1), reconDragging(-1), reconNextId(2), reconShowPost(false),
     mirrorAnimIdx(0), rangeTotalMatches(0), rangeFoundMatches(0), rangeRemainingFrontier(0),
-    workActive(0), swapPickA(-1), hintId(-1), hintTimer(0), flashId(-1), flashTimer(0),
+    workActive(0), swapPickA(-1), heapBossPhase(0), heapBossSeed(987654321u),
+    hintId(-1), hintTimer(0), flashId(-1), flashTimer(0),
     messageColor(WHITE), messageTimer(0), finished(false), finishSuccess(false), endTimer(0), objectiveScroll(0)
 {
     message[0] = '\0';
@@ -123,8 +125,6 @@ void LevelScreen::unloadBackground()
     levelBackgroundLoaded = false;
     loadedBackgroundLevel.clear();
 }
-
-
 
 void LevelScreen::loadLevelBackground()
 {
@@ -180,15 +180,12 @@ void LevelScreen::loadLevelBackground()
         loadedBackgroundLevel = requestedLevel;
 }
 
-
-
 void LevelScreen::drawLevelBackground(Rectangle treeArea) const
 {
     if (!levelBackgroundLoaded || levelBackground.width <= 0 || levelBackground.height <= 0)
         return;
 
     Rectangle source{ 0.0f, 0.0f, (float)levelBackground.width, (float)levelBackground.height };
-    // The 1.1 artwork includes a title strip; crop it so only the room art appears in play.
     if (loadedBackgroundLevel == "1.1")
     {
         float headerCrop = (float)levelBackground.height * 0.135f;
@@ -196,7 +193,6 @@ void LevelScreen::drawLevelBackground(Rectangle treeArea) const
         source.height -= headerCrop;
     }
 
-    // Fill the tree canvas without distorting the supplied artwork.
     float sourceAspect = source.width / source.height;
     float targetAspect = treeArea.width / treeArea.height;
     if (sourceAspect > targetAspect)
@@ -213,7 +209,6 @@ void LevelScreen::drawLevelBackground(Rectangle treeArea) const
     }
 
     DrawTexturePro(levelBackground, source, treeArea, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
-    // A consistent dim layer keeps labels and edges readable on both bright and dark scenes.
     DrawRectangleRec(treeArea, Color{ 8, 8, 12, 158 });
 }
 
@@ -312,6 +307,56 @@ bool LevelScreen::isWorkMaxHeap() const
     return true;
 }
 
+int LevelScreen::countMaxHeapSwaps(const DynArray<int>& arr, int activeLen) const
+{
+    if (activeLen <= 1) return 0;
+    MaxHeap twin;
+    int* buf = new int[activeLen];
+    for (int i = 0; i < activeLen; i++) buf[i] = arr[i];
+    twin.buildMaxHeap(buf, activeLen);
+    delete[] buf;
+    return (int)twin.getSwaps();
+}
+
+void LevelScreen::generateFreshBossHeap()
+{
+    int n = def.keys.size() > 0 ? def.keys.size() : 8;
+    heapBossSeed = heapBossSeed * 1103515245u + 12345u + (unsigned int)time(NULL);
+    workHeap.clear();
+
+    for (int i = 0; i < n; i++)
+    {
+        int val = 10 + (int)((heapBossSeed >> 16) & 0x7fff) % 89;
+        heapBossSeed = heapBossSeed * 1103515245u + 12345u;
+
+        bool dup = true;
+        int guard = 0;
+        while (dup && guard < 100)
+        {
+            dup = false;
+            for (int j = 0; j < workHeap.size(); j++)
+            {
+                if (workHeap[j] == val)
+                {
+                    dup = true;
+                    val = 10 + ((val + 7) % 89);
+                    break;
+                }
+            }
+            guard++;
+        }
+        workHeap.push_back(val);
+    }
+
+    workActive = workHeap.size();
+    if (isWorkMaxHeap() && workHeap.size() >= 2)
+    {
+        int tmp = workHeap[0];
+        workHeap[0] = workHeap[workHeap.size() - 1];
+        workHeap[workHeap.size() - 1] = tmp;
+    }
+}
+
 void LevelScreen::syncWorkHeapView()
 {
     heapView.setSnapshot(workHeap, workActive);
@@ -380,6 +425,7 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
     labelled = 0;
     targetCount = 0;
     expectedRotType = 0;
+    doubleRotStep = 0;
     pendingWinAfterAnim = false;
     reconTokens.clear();
     reconUsed.clear();
@@ -394,6 +440,7 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
     rangeRemainingFrontier = 0;
     workActive = 0;
     swapPickA = -1;
+    heapBossPhase = 0;
     hintTimer = flashTimer = messageTimer = endTimer = 0;
     finished = false;
     finishSuccess = false;
@@ -412,43 +459,59 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
 
     if (useHeap)
     {
-        for (int i = 0; i < def.keys.size(); i++) workHeap.push_back(def.keys[i]);
-        workActive = workHeap.size();
-
-        if (strEq(def.kind, "heap_extract") || strEq(def.kind, "heap_race") || strEq(def.kind, "heap_boss"))
+        if (strEq(def.kind, "heap_boss"))
         {
-            int n = workHeap.size();
-            int* buf = new int[n > 0 ? n : 1];
-            for (int i = 0; i < n; i++) buf[i] = workHeap[i];
-            heap.buildMaxHeap(buf, n);
-            delete[] buf;
-            workHeap.clear();
-            for (int i = 0; i < heap.getTotalSize(); i++) workHeap.push_back(heap.getArray()[i]);
-            workActive = heap.getSize();
-        }
-        syncWorkHeapView();
-
-        if (strEq(def.kind, "heap_extract") || strEq(def.kind, "heap_race"))
-        {
-            targetCount = def.valA > 0 ? def.valA : 3;
-            if (targetCount > workActive) targetCount = workActive;
-            optimal = targetCount * 2;
-        }
-        else if (strEq(def.kind, "heap_boss"))
-        {
+            generateFreshBossHeap();
+            heapBossPhase = 0;
             targetCount = workActive;
-            optimal = workActive * 2;
-        }
-        else
-        {
+            syncWorkHeapView();
+
             MaxHeap twin;
             int n = workHeap.size();
             int* buf = new int[n > 0 ? n : 1];
             for (int i = 0; i < n; i++) buf[i] = workHeap[i];
-            twin.buildMaxHeap(buf, n);
+            twin.heapSort(buf, n);
             delete[] buf;
             optimal = (int)twin.getSwaps();
-            if (optimal < 1) optimal = 1;
+            if (optimal < 2) optimal = 2;
+        }
+        else
+        {
+            for (int i = 0; i < def.keys.size(); i++) workHeap.push_back(def.keys[i]);
+            workActive = workHeap.size();
+
+            if (strEq(def.kind, "heap_repair") && isWorkMaxHeap() && workHeap.size() >= 2)
+            {
+                int last = workHeap[workHeap.size() - 1];
+                for (int i = workHeap.size() - 1; i > 0; i--)
+                    workHeap[i] = workHeap[i - 1];
+                workHeap[0] = last;
+            }
+
+            if (strEq(def.kind, "heap_extract") || strEq(def.kind, "heap_race"))
+            {
+                int n = workHeap.size();
+                int* buf = new int[n > 0 ? n : 1];
+                for (int i = 0; i < n; i++) buf[i] = workHeap[i];
+                heap.buildMaxHeap(buf, n);
+                delete[] buf;
+                workHeap.clear();
+                for (int i = 0; i < heap.getTotalSize(); i++) workHeap.push_back(heap.getArray()[i]);
+                workActive = heap.getSize();
+            }
+            syncWorkHeapView();
+
+            if (strEq(def.kind, "heap_extract") || strEq(def.kind, "heap_race"))
+            {
+                targetCount = def.valA > 0 ? def.valA : 3;
+                if (targetCount > workActive) targetCount = workActive;
+                optimal = targetCount * 2;
+            }
+            else
+            {
+                optimal = countMaxHeapSwaps(workHeap, workActive);
+                if (optimal < 1) optimal = 1;
+            }
         }
     }
     else if (treeMode == 2)
@@ -485,7 +548,11 @@ void LevelScreen::start(const LevelDef& level, int index, bool nextExists, Setti
                 expectedRotType = predictRotationForInsert(def.key);
                 twin.insert(def.key, &t);
             }
-            optimal = t.alarmSteps() + 1;
+            int searchSteps = 0;
+            for (int i = 0; i < t.size(); i++)
+                if (t.get(i).type == Event::COMPARE) searchSteps++;
+            int rotSteps = strEq(def.kind, "avl_double_rot") ? 2 : 1;
+            optimal = searchSteps + rotSteps;
             if (optimal < 2) optimal = 2;
         }
     }
@@ -958,6 +1025,85 @@ void LevelScreen::finishManualAvlRotation(int draggedId, int pivotId)
         return;
     }
 
+    if (strEq(def.kind, "avl_double_rot"))
+    {
+        // Step 0: child rotation (LR -> rotate left on left child; RL -> rotate right on right child)
+        // Step 1: grandparent rotation (LR -> rotate right on unbalanced node; RL -> rotate left on unbalanced node)
+        bool isLR = (expectedRotType == Event::ROT_LR + 1);
+        int expectedDir = (doubleRotStep == 0)
+            ? (isLR ? Event::ROT_RR + 1 : Event::ROT_LL + 1)
+            : (isLR ? Event::ROT_LL + 1 : Event::ROT_RR + 1);
+        int chosenDir = rotateRight ? Event::ROT_LL + 1 : Event::ROT_RR + 1;
+
+        if (chosenDir != expectedDir)
+        {
+            score.addPenalty(2, 50);
+            say(doubleRotStep == 0
+                ? (isLR ? "Step 1 needs a LEFT rotation on the left child! (+2 alarm)" : "Step 1 needs a RIGHT rotation on the right child! (+2 alarm)")
+                : (isLR ? "Step 2 needs a RIGHT rotation on the unbalanced parent! (+2 alarm)" : "Step 2 needs a LEFT rotation on the unbalanced parent! (+2 alarm)"),
+                Theme::Red());
+            if (score.failed()) finish(false);
+            return;
+        }
+
+        if (doubleRotStep == 0)
+        {
+            // Pivot for step 1 must be a child of an unbalanced node (|BF| > 1)
+            AVLNode* gp = (AVLNode*)pivot->parent;
+            int gpBf = gp ? avl.balanceFactor(gp) : 0;
+            if (!gp || (gpBf <= 1 && gpBf >= -1))
+            {
+                score.addPenalty(2, 50);
+                say("Rotate the child of the unbalanced node first! (+2 alarm)", Theme::Red());
+                if (score.failed()) finish(false);
+                return;
+            }
+        }
+        else
+        {
+            int pivotBf = avl.balanceFactor(pivot);
+            if (pivotBf <= 1 && pivotBf >= -1)
+            {
+                score.addPenalty(2, 50);
+                say("Drop onto the unbalanced node (|BF| > 1)! (+2 alarm)", Theme::Red());
+                if (score.failed()) finish(false);
+                return;
+            }
+        }
+
+        EventLog rotationEvents;
+        if (!avl.rotateAt(pivotId, rotateLeft, &rotationEvents))
+        {
+            say("That pivot cannot rotate in this direction.", Theme::Red());
+            return;
+        }
+
+        score.addSteps(1);
+        for (int i = 0; i < rotationEvents.size(); i++)
+            playLog.add(rotationEvents.get(i));
+
+        if (doubleRotStep == 0)
+        {
+            doubleRotStep = 1;
+            rotationEvents.add(Event::DONE);
+            anim.load(rotationEvents, true);
+            refreshLayout();
+            say(isLR
+                ? "Step 1 complete! Now drag the promoted child onto the unbalanced root to rotate RIGHT."
+                : "Step 1 complete! Now drag the promoted child onto the unbalanced root to rotate LEFT.",
+                Theme::Green());
+            return;
+        }
+
+        Validator::validateAVL(avl);
+        rotationEvents.add(Event::DONE);
+        anim.load(rotationEvents, true);
+        pendingWinAfterAnim = true;
+        stage = ST_ANIM;
+        refreshLayout();
+        return;
+    }
+
     int chosenRotation = rotateRight ? Event::ROT_LL + 1 : Event::ROT_RR + 1;
     if (chosenRotation != expectedRotType)
     {
@@ -1039,6 +1185,7 @@ void LevelScreen::runModelHeapSort()
     int n = workHeap.size();
     if (n <= 0) return;
     DynArray<int> before = workHeap;
+    int beforeAct = workActive;
     int* buf = new int[n];
     for (int i = 0; i < n; i++) buf[i] = workHeap[i];
     EventLog log;
@@ -1047,9 +1194,11 @@ void LevelScreen::runModelHeapSort()
     delete[] buf;
     log.add(Event::DONE);
 
+    int remainingOpt = score.getOptimal() - score.getSteps();
+    score.addSteps(remainingOpt > 1 ? remainingOpt : 1);
     workActive = 0;
-    score.addSteps(1);
-    heapView.setSnapshot(before, n);
+    heapBossPhase = 2;
+    heapView.setSnapshot(before, beforeAct);
     anim.load(log, true);
     pendingWinAfterAnim = true;
     stage = ST_ANIM;
@@ -1123,6 +1272,186 @@ void LevelScreen::onHeapClick(int idx)
     int a = swapPickA;
     int b = idx;
     swapPickA = -1;
+
+    if (strEq(def.kind, "heap_boss"))
+    {
+        if (heapBossPhase == 0)
+        {
+            // Phase 0: Build initial Max Heap using valid parent-child swaps
+            bool isParentChild = (a == (b - 1) / 2) || (b == (a - 1) / 2);
+            if (!isParentChild)
+            {
+                wrong("Build Max Heap first: swap a parent with one of its children");
+                return;
+            }
+            int parent = a < b ? a : b;
+            int child = a < b ? b : a;
+            if (workHeap[parent] >= workHeap[child])
+            {
+                wrong("Unnecessary swap - parent is already >= child");
+                return;
+            }
+
+            DynArray<int> before = workHeap;
+            int tmp = workHeap[a];
+            workHeap[a] = workHeap[b];
+            workHeap[b] = tmp;
+
+            EventLog log;
+            log.add(Event::HEAP_SWAP, a, b, 0);
+            log.add(Event::DONE);
+            playLog.add(Event::HEAP_SWAP, a, b, 0);
+            score.addSteps(1);
+
+            heapView.setSnapshot(before, workActive);
+            anim.load(log, true);
+
+            if (isWorkMaxHeap())
+            {
+                if (workActive <= 1)
+                {
+                    workActive = 0;
+                    pendingWinAfterAnim = true;
+                    stage = ST_ANIM;
+                }
+                else
+                {
+                    heapBossPhase = 1;
+                    copyStr(msg, "Max Heap built! Now swap root (0) with last active index (", 256);
+                    appendInt(msg, workActive - 1, 256);
+                    appendStr(msg, ") to extract max.", 256);
+                    say(msg, Theme::Green());
+                }
+            }
+            else
+            {
+                copyStr(msg, "Swapped indices ", 256);
+                appendInt(msg, a, 256);
+                appendStr(msg, " and ", 256);
+                appendInt(msg, b, 256);
+                appendStr(msg, " (building heap).", 256);
+                say(msg, Theme::Green());
+            }
+            return;
+        }
+
+        if (heapBossPhase == 1)
+        {
+            // Phase 1: Extract max by swapping root (0) with end of active heap (workActive - 1)
+            int lastActive = workActive - 1;
+            bool isRootEndSwap = (a == 0 && b == lastActive) || (b == 0 && a == lastActive);
+            if (!isRootEndSwap)
+            {
+                copyStr(msg, "Extract max by swapping root (0) with last active index (", 256);
+                appendInt(msg, lastActive, 256);
+                appendStr(msg, ")", 256);
+                wrong(msg);
+                return;
+            }
+
+            DynArray<int> before = workHeap;
+            int beforeAct = workActive;
+            int extractedVal = workHeap[0];
+
+            int tmp = workHeap[0];
+            workHeap[0] = workHeap[lastActive];
+            workHeap[lastActive] = tmp;
+            workActive--;
+            labelled++;
+
+            EventLog log;
+            log.add(Event::EXTRACT_MAX, 0, extractedVal);
+            log.add(Event::HEAP_SWAP, 0, lastActive, 0);
+            log.add(Event::HEAP_SIZE_CHANGE, beforeAct, workActive);
+            log.add(Event::MARK_SORTED, lastActive, extractedVal);
+            log.add(Event::DONE);
+
+            playLog.add(Event::EXTRACT_MAX, 0, extractedVal);
+            playLog.add(Event::HEAP_SWAP, 0, lastActive, 0);
+            playLog.add(Event::HEAP_SIZE_CHANGE, beforeAct, workActive);
+            playLog.add(Event::MARK_SORTED, lastActive, extractedVal);
+            score.addSteps(1);
+
+            heapView.setSnapshot(before, beforeAct);
+            anim.load(log, true);
+
+            if (workActive <= 1)
+            {
+                if (workActive == 1)
+                {
+                    playLog.add(Event::MARK_SORTED, 0, workHeap[0]);
+                    workActive = 0;
+                }
+                pendingWinAfterAnim = true;
+                stage = ST_ANIM;
+            }
+            else if (isWorkMaxHeap())
+            {
+                heapBossPhase = 1;
+                copyStr(msg, "Moved ", 256);
+                appendInt(msg, extractedVal, 256);
+                appendStr(msg, " to sorted! Swap root (0) with index ", 256);
+                appendInt(msg, workActive - 1, 256);
+                appendStr(msg, " next.", 256);
+                say(msg, Theme::Green());
+            }
+            else
+            {
+                heapBossPhase = 2;
+                copyStr(msg, "Moved ", 256);
+                appendInt(msg, extractedVal, 256);
+                appendStr(msg, " to sorted! Now restore the Max Heap.", 256);
+                say(msg, Theme::Yellow());
+            }
+            return;
+        }
+
+        if (heapBossPhase == 2)
+        {
+            // Phase 2: Restore Max Heap property on remaining active heap
+            bool isParentChild = (a == (b - 1) / 2) || (b == (a - 1) / 2);
+            if (!isParentChild)
+            {
+                wrong("Restore heap: swap a parent with one of its children");
+                return;
+            }
+            int parent = a < b ? a : b;
+            int child = a < b ? b : a;
+            if (workHeap[parent] >= workHeap[child])
+            {
+                wrong("Unnecessary swap - parent is already >= child");
+                return;
+            }
+
+            DynArray<int> before = workHeap;
+            int tmp = workHeap[a];
+            workHeap[a] = workHeap[b];
+            workHeap[b] = tmp;
+
+            EventLog log;
+            log.add(Event::HEAP_SWAP, a, b, 0);
+            log.add(Event::DONE);
+            playLog.add(Event::HEAP_SWAP, a, b, 0);
+            score.addSteps(1);
+
+            heapView.setSnapshot(before, workActive);
+            anim.load(log, true);
+
+            if (isWorkMaxHeap())
+            {
+                heapBossPhase = 1;
+                copyStr(msg, "Heap restored! Swap root (0) with last active index (", 256);
+                appendInt(msg, workActive - 1, 256);
+                appendStr(msg, ").", 256);
+                say(msg, Theme::Green());
+            }
+            else
+            {
+                say("Keep sifting down until all '!' violations are fixed.", Theme::Green());
+            }
+            return;
+        }
+    }
 
     bool isParentChild = (a == (b - 1) / 2) || (b == (a - 1) / 2);
     if ((strEq(def.kind, "heap_build") || strEq(def.kind, "heap_repair")) && !isParentChild)
@@ -1341,8 +1670,25 @@ void LevelScreen::onNodeClick(int id)
         }
         else if (strEq(def.kind, "avl_double_rot"))
         {
-            stage = ST_CASE;
-            say("Reached insertion slot! Choose the rotation that restores balance.", Theme::Gold());
+            if (avl.insertUnbalanced(def.key))
+            {
+                AVLNode* inserted = avl.search(def.key);
+                int parentId = inserted && inserted->parent ? inserted->parent->id : -1;
+                int side = inserted && inserted->parent && inserted->parent->right == inserted ? 1 : 0;
+                playLog.add(Event::INSERT, inserted ? inserted->id : -1, parentId, side, 0, def.key);
+                doubleRotStep = 0;
+                stage = ST_CASE;
+                refreshLayout();
+                bool isLR = (expectedRotType == Event::ROT_LR + 1);
+                say(isLR
+                    ? "LR case! Step 1: drag the bottom child onto the left child to rotate LEFT."
+                    : "RL case! Step 1: drag the bottom child onto the right child to rotate RIGHT.",
+                    Theme::Gold());
+            }
+            else
+            {
+                wrong("That key already exists in the tree");
+            }
         }
         else wrong("The key is not in this tree");
     }
@@ -1605,14 +1951,25 @@ void LevelScreen::buildBanner(char* out, int maxLen) const
     {
         copyStr(out, "AVL INSERT ", maxLen);
         appendInt(out, def.key, maxLen);
-        appendStr(out, " - Walk path & pick LL or RR", maxLen);
+        appendStr(out, " - Walk path & drag child onto pivot", maxLen);
         return;
     }
     if (strEq(def.kind, "avl_double_rot"))
     {
-        copyStr(out, "AVL INSERT ", maxLen);
-        appendInt(out, def.key, maxLen);
-        appendStr(out, " - Walk path & pick LR or RL", maxLen);
+        if (stage == ST_CASE)
+        {
+            bool isLR = (expectedRotType == Event::ROT_LR + 1);
+            if (doubleRotStep == 0)
+                copyStr(out, isLR ? "DOUBLE ROTATION (1/2) - Rotate LEFT on left child" : "DOUBLE ROTATION (1/2) - Rotate RIGHT on right child", maxLen);
+            else
+                copyStr(out, isLR ? "DOUBLE ROTATION (2/2) - Rotate RIGHT on unbalanced node" : "DOUBLE ROTATION (2/2) - Rotate LEFT on unbalanced node", maxLen);
+        }
+        else
+        {
+            copyStr(out, "AVL INSERT ", maxLen);
+            appendInt(out, def.key, maxLen);
+            appendStr(out, " - Walk path, then perform double rotation", maxLen);
+        }
         return;
     }
     if (strEq(def.kind, "avl_predict"))
@@ -1658,7 +2015,16 @@ void LevelScreen::buildBanner(char* out, int maxLen) const
     }
     if (strEq(def.kind, "heap_boss"))
     {
-        copyStr(out, "HEAP SORT - Sort all treasures into ascending order", maxLen);
+        if (heapBossPhase == 0)
+            copyStr(out, "HEAP SORT (1/3): Build Max Heap (swap violating parent/child)", maxLen);
+        else if (heapBossPhase == 1)
+        {
+            copyStr(out, "HEAP SORT (2/3): Swap root (0) with last active index (", maxLen);
+            appendInt(out, workActive > 0 ? workActive - 1 : 0, maxLen);
+            appendStr(out, ")", maxLen);
+        }
+        else
+            copyStr(out, "HEAP SORT (3/3): Restore Max Heap on active region", maxLen);
         return;
     }
 }
@@ -1720,17 +2086,37 @@ void LevelScreen::buildObjective(char* out, int maxLen) const
     {
         appendStr(out, "Click each room you compare with, starting at the root.\n", maxLen);
     }
-    else if (strEq(def.kind, "avl_single_rot") || strEq(def.kind, "avl_double_rot"))
+    else if (strEq(def.kind, "avl_single_rot"))
     {
-        if (strEq(def.kind, "avl_single_rot"))
+        if (stage == ST_CASE)
+            appendStr(out, "Drag the heavy-side child room onto its pivot to perform the rotation.\n", maxLen);
+        else
+            appendStr(out, "Walk the search path to the insertion slot.\n", maxLen);
+    }
+    else if (strEq(def.kind, "avl_double_rot"))
+    {
+        if (stage == ST_CASE)
         {
-            if (stage == ST_CASE)
-                appendStr(out, "Drag the heavy-side child room onto its pivot to perform the rotation.\n", maxLen);
+            bool isLR = (expectedRotType == Event::ROT_LR + 1);
+            if (doubleRotStep == 0)
+                appendStr(out, isLR
+                    ? "Step 1/2: Drag the child onto the left child to rotate LEFT.\n"
+                    : "Step 1/2: Drag the child onto the right child to rotate RIGHT.\n", maxLen);
             else
-                appendStr(out, "Walk the search path to the insertion slot.\n", maxLen);
+                appendStr(out, isLR
+                    ? "Step 2/2: Drag the promoted child onto the unbalanced node to rotate RIGHT.\n"
+                    : "Step 2/2: Drag the promoted child onto the unbalanced node to rotate LEFT.\n", maxLen);
         }
         else
-            appendStr(out, "Walk from the root to the leaf slot, then select the rotation case.\n", maxLen);
+            appendStr(out, "Walk from the root to the insertion slot, then perform both rotations manually.\n", maxLen);
+    }
+    else if (strEq(def.kind, "heap_boss"))
+    {
+        appendStr(out, "Sorted ", maxLen);
+        appendInt(out, workHeap.size() - workActive, maxLen);
+        appendStr(out, "/", maxLen);
+        appendInt(out, workHeap.size(), maxLen);
+        appendStr(out, " elements. Build Max Heap, swap root with end, then restore heap.\n", maxLen);
     }
 
     appendStr(out, "\n", maxLen);
@@ -1774,8 +2160,6 @@ void LevelScreen::buildTooltip(int id, char* out, int maxLen) const
 
 int LevelScreen::frame(float dt, LevelResult& out)
 {
-
-
     int next = Scr::NONE;
     Rectangle canvas = Theme::Canvas();
     Rectangle side = Theme::SidePanel();
@@ -1827,7 +2211,7 @@ int LevelScreen::frame(float dt, LevelResult& out)
     }
     else
     {
-        bool manualRotation = strEq(def.kind, "avl_single_rot") && stage == ST_CASE && !finished;
+        bool manualRotation = (strEq(def.kind, "avl_single_rot") || strEq(def.kind, "avl_double_rot")) && stage == ST_CASE && !finished;
         if (manualRotation)
         {
             hover = rend.nodeAt(mouse, activeTreeArea, layout);
@@ -1924,8 +2308,8 @@ int LevelScreen::frame(float dt, LevelResult& out)
     appendStr(titleBuf, def.title.c_str(), 256);
     UI::Text(titleBuf, 16, 14, 28, Theme::Gold());
 
-    const char* controlsText = strEq(def.kind, "avl_single_rot") && stage == ST_CASE
-        ? "Drag the heavy-side child onto the pivot to rotate"
+    const char* controlsText = (strEq(def.kind, "avl_single_rot") || strEq(def.kind, "avl_double_rot")) && stage == ST_CASE
+        ? "Drag the child room onto its pivot to rotate"
         : "Esc: campaign map   Space: play/pause   Left/Right: step   H: hint   F: fit   wheel: zoom   drag: pan";
     UI::Text(controlsText, Theme::SCREEN_W - 700, 20, 14, Theme::TextDim());
 
@@ -1960,7 +2344,19 @@ int LevelScreen::frame(float dt, LevelResult& out)
     {
         UI::Text("Drag the heavy-side child onto its pivot.", side.x + 12, cy + 5, 14, Theme::Gold());
     }
-    else if ((strEq(def.kind, "avl_double_rot") || strEq(def.kind, "avl_predict")) && stage == ST_CASE)
+    else if (strEq(def.kind, "avl_double_rot") && stage == ST_CASE)
+    {
+        bool isLR = (expectedRotType == Event::ROT_LR + 1);
+        if (doubleRotStep == 0)
+            UI::Text(isLR ? "Step 1/2: Drag child onto left child (Left Rot)."
+                : "Step 1/2: Drag child onto right child (Right Rot).",
+                side.x + 12, cy + 5, 14, Theme::Gold());
+        else
+            UI::Text(isLR ? "Step 2/2: Drag child onto root (Right Rot)."
+                : "Step 2/2: Drag child onto root (Left Rot).",
+                side.x + 12, cy + 5, 14, Theme::Gold());
+    }
+    else if (strEq(def.kind, "avl_predict") && stage == ST_CASE)
     {
         const char* rotLabels[5] = { "None", "LL", "RR", "LR", "RL" };
         UI::Text("Which rotation repairs balance?", side.x + 12, cy - 2, 14, Theme::TextDim());
@@ -1995,7 +2391,7 @@ int LevelScreen::frame(float dt, LevelResult& out)
         }
         else if (strEq(def.kind, "heap_boss"))
         {
-            if (UI::Button(Rectangle{ side.x + 10, cy + 12, 175, 34 }, "Run Heap Sort"))
+            if (UI::Button(Rectangle{ side.x + 10, cy + 12, 175, 34 }, "Auto Heap Sort"))
                 runModelHeapSort();
         }
     }
